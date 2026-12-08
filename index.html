@@ -311,10 +311,12 @@
               <div class="control-title-row">
                 <h3>3. 반복 횟수 선택</h3>
               </div>
-              <div class="quick-bet-row cols-3" id="sim-count-row">
+              <div class="quick-bet-row cols-5" id="sim-count-row">
                 <button type="button" class="quick-bet-btn sim-count-btn active" data-count="100">100회</button>
                 <button type="button" class="quick-bet-btn sim-count-btn" data-count="500">500회</button>
                 <button type="button" class="quick-bet-btn sim-count-btn" data-count="1000">1,000회</button>
+                <button type="button" class="quick-bet-btn sim-count-btn" data-count="10000">1만회</button>
+                <button type="button" class="quick-bet-btn sim-count-btn" data-count="100000">10만회</button>
               </div>
             </div>
 
@@ -323,7 +325,7 @@
             </button>
           </div>
 
-          <!-- 2단 (가운데): 요약 통계 + 세밀한 분포 그래프 -->
+          <!-- 2단 (가운데): 확장된 통계 정보 -->
           <div class="sim-col-center">
             <div class="sim-stats-grid">
               <div class="hud-card hud-balance">
@@ -339,17 +341,25 @@
                 <strong class="hud-value" id="sim-stat-above">-</strong>
               </div>
               <div class="hud-card">
-                <span class="hud-label" id="sim-stat-extra-label">최고 / 최저</span>
-                <strong class="hud-value sim-small-val" id="sim-stat-extra">-</strong>
+                <span class="hud-label" id="sim-stat-expected-label">이론 기댓값</span>
+                <strong class="hud-value" id="sim-stat-expected">-</strong>
               </div>
-            </div>
-
-            <div class="panel-card sim-canvas-card">
-              <div class="live-history-head">
-                <h3>최종 콩 분포</h3>
-                <span class="live-history-count" id="sim-progress-label">대기</span>
+              <div class="hud-card">
+                <span class="hud-label">최고</span>
+                <strong class="hud-value gain-text" id="sim-stat-max">-</strong>
               </div>
-              <canvas id="sim-canvas" width="600" height="240"></canvas>
+              <div class="hud-card">
+                <span class="hud-label">최저</span>
+                <strong class="hud-value loss-text" id="sim-stat-min">-</strong>
+              </div>
+              <div class="hud-card">
+                <span class="hud-label">표준편차</span>
+                <strong class="hud-value" id="sim-stat-std">-</strong>
+              </div>
+              <div class="hud-card">
+                <span class="hud-label" id="sim-stat-tail-label">2배(12만콩) 이상</span>
+                <strong class="hud-value" id="sim-stat-tail">-</strong>
+              </div>
             </div>
           </div>
 
@@ -362,6 +372,18 @@
               </div>
               <div class="sim-results-scroll" id="sim-results-grid"></div>
             </div>
+          </div>
+        </div>
+
+        <!-- 하단 전체 폭: 최종 콩 분포 그래프 -->
+        <div class="panel-card sim-wide-chart">
+          <div class="live-history-head">
+            <h3>최종 콩 분포</h3>
+            <span class="live-history-count" id="sim-progress-label">대기</span>
+          </div>
+          <div class="sim-chart-wrap" id="sim-chart-wrap">
+            <canvas id="sim-canvas"></canvas>
+            <div class="sim-tooltip hidden" id="sim-tooltip"></div>
           </div>
         </div>
       </div>
