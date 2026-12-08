@@ -897,12 +897,13 @@ input:focus-visible {
 }
 
 .bet-preview-row {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 6px 10px;
-  min-height: 44px;
-  align-content: start;
-  font-size: 0.82rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 4px;
+  min-height: 64px;
+  font-size: 0.84rem;
   color: var(--text-muted);
 }
 

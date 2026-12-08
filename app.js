@@ -45,13 +45,11 @@
   const hudModeLabel = document.getElementById("hud-mode-label");
   const hudBalanceLabel = document.getElementById("hud-balance-label");
   const hudBalance = document.getElementById("hud-balance");
-  const hudBalanceSub = document.getElementById("hud-balance-sub");
   const hudTotalWon = document.getElementById("hud-total-won");
   const hudTotalLost = document.getElementById("hud-total-lost");
   const hudNetBet = document.getElementById("hud-net-bet");
 
   const stageCard = document.getElementById("stage-card");
-  const stageBudgetChip = document.getElementById("stage-budget-chip");
   const diceArena = document.getElementById("dice-arena");
   const outcomeBanner = document.getElementById("outcome-banner");
 
@@ -246,12 +244,12 @@
     state.diceUnits = [];
     if (bundled) {
       for (let i = 0; i < 3; i++) {
-        const unit = window.createDiceUnit(`라운드 ${state.round + i}`);
+        const unit = window.createDiceUnit(`${state.round + i}R`, true);
         diceArena.appendChild(unit);
         state.diceUnits.push(unit);
       }
     } else {
-      const unit = window.createDiceUnit(`라운드 ${state.round}`);
+      const unit = window.createDiceUnit("", false);
       diceArena.appendChild(unit);
       state.diceUnits.push(unit);
     }
@@ -298,14 +296,8 @@
 
     if (state.experiment === "exp1") {
       hudBalanceLabel.textContent = "현재 누적 자산";
-      hudBalanceSub.textContent = "안 건 돈 + 딴 돈 합계 (이월 불가)";
-      stageBudgetChip.textContent = bundled
-        ? "이번 3라운드 한도: 회당 5,000원 (총 15,000원)"
-        : "이번 라운드 베팅 가능: 최대 5,000원";
     } else {
       hudBalanceLabel.textContent = "현재 보유 자금";
-      hudBalanceSub.textContent = "초기 60,000원 대비 실시간 반영";
-      stageBudgetChip.textContent = `현재 베팅 가능 최대: ${formatWon(getMaxBet())}`;
     }
 
     hudBalance.textContent = formatWon(state.balance);
@@ -401,23 +393,22 @@
       const win3 = b * WIN_MULTIPLIER * 3;
       betPreviewRow.innerHTML = `
         <span>안 걸고 지키는 돈: <strong>${formatWon(unbetTotal)}</strong></span>
-        <span>3번 중 1번 적중 시: <strong class="win-num">${formatSignedWon(win1)}</strong></span>
-        <span>3번 모두 적중 시: <strong class="win-num">${formatSignedWon(win3)}</strong></span>
-        <span>모두 실패 시: <strong class="lose-num">${formatSignedWon(-b * 3)}</strong></span>
+        <span>적중 시 순수익: <strong class="win-num">1회 ${formatSignedWon(win1)} / 3회 ${formatSignedWon(win3)}</strong></span>
+        <span>모두 실패 시 손실: <strong class="lose-num">${formatSignedWon(-b * 3)}</strong></span>
       `;
     } else if (state.experiment === "exp1") {
       const keep = EXP1_ROUND_ALLOWANCE - b;
       betPreviewRow.innerHTML = `
         <span>안 걸고 지키는 돈: <strong>${formatWon(keep)}</strong></span>
-        <span>적중 시 순수익: <strong class="win-num">+${formatWon(b * WIN_MULTIPLIER)}</strong> (이번 라운드 +${formatWon(keep + b * (1 + WIN_MULTIPLIER))})</span>
+        <span>적중 시 순수익: <strong class="win-num">+${formatWon(b * WIN_MULTIPLIER)}</strong></span>
         <span>실패 시 손실: <strong class="lose-num">-${formatWon(b)}</strong></span>
       `;
     } else {
       const pct = state.balance > 0 ? ((b / state.balance) * 100).toFixed(1) : "0.0";
       betPreviewRow.innerHTML = `
-        <span>현재 자산 대비 비율: <strong>${pct}%</strong></span>
-        <span>적중 시: <strong class="win-num">+${formatWon(b * WIN_MULTIPLIER)}</strong></span>
-        <span>실패 시: <strong class="lose-num">-${formatWon(b)}</strong></span>
+        <span>보유 자금 대비 비율: <strong>${pct}%</strong></span>
+        <span>적중 시 순수익: <strong class="win-num">+${formatWon(b * WIN_MULTIPLIER)}</strong></span>
+        <span>실패 시 손실: <strong class="lose-num">-${formatWon(b)}</strong></span>
       `;
     }
   }
