@@ -65,14 +65,14 @@
 
   function formatWon(num) {
     const rounded = Math.round(num);
-    return `${rounded.toLocaleString("ko-KR")}원`;
+    return `${rounded.toLocaleString("ko-KR")}콩`;
   }
 
   function formatSignedWon(num) {
     const rounded = Math.round(num);
-    if (rounded > 0) return `+${rounded.toLocaleString("ko-KR")}원`;
-    if (rounded < 0) return `-${Math.abs(rounded).toLocaleString("ko-KR")}원`;
-    return "0원";
+    if (rounded > 0) return `+${rounded.toLocaleString("ko-KR")}콩`;
+    if (rounded < 0) return `-${Math.abs(rounded).toLocaleString("ko-KR")}콩`;
+    return "0콩";
   }
 
   function showScreen(name) {
@@ -266,8 +266,8 @@
     betNumber.step = "100";
 
     betTitle.textContent = bundled
-      ? "2. 회당 베팅 금액 결정 (3라운드 동일 적용)"
-      : "2. 베팅 금액 결정";
+      ? "2. 회당 사용할 콩 결정 (3라운드 동일 적용)"
+      : "2. 사용할 콩 결정";
 
     renderQuickBetButtons(maxBet);
     syncBetValue(state.betAmount);
@@ -291,13 +291,13 @@
     } else {
       hudRound.textContent = `${state.round} / ${TOTAL_ROUNDS}`;
       hudModeLabel.textContent =
-        state.experiment === "exp1" ? "실험 1 · 즉각 결과 확인" : "실험 2 · 60,000원 스타트";
+        state.experiment === "exp1" ? "실험 1 · 즉각 결과 확인" : "실험 2 · 60,000콩 스타트";
     }
 
     if (state.experiment === "exp1") {
-      hudBalanceLabel.textContent = "현재 누적 자산";
+      hudBalanceLabel.textContent = "현재 누적 콩";
     } else {
-      hudBalanceLabel.textContent = "현재 보유 자금";
+      hudBalanceLabel.textContent = "현재 보유 콩";
     }
 
     hudBalance.textContent = formatWon(state.balance);
@@ -321,7 +321,7 @@
     tbody.innerHTML = state.history
       .map((h) => {
         const resClass = h.profit > 0 ? "gain-text" : h.profit < 0 ? "loss-text" : "";
-        const profitText = h.bet === 0 ? "0원" : formatSignedWon(h.profit);
+        const profitText = h.bet === 0 ? "0콩" : formatSignedWon(h.profit);
         return `
           <tr>
             <td>${h.round}R</td>
@@ -345,18 +345,18 @@
     const presets =
       state.experiment === "exp1"
         ? [
-            { label: "0원 (안 걸기)", val: 0 },
-            { label: "1,000원", val: 1000 },
-            { label: "2,500원 (절반)", val: 2500 },
-            { label: "5,000원 (최대)", val: 5000 },
+            { label: "0콩 (미투입)", val: 0 },
+            { label: "1,000콩", val: 1000 },
+            { label: "2,500콩 (절반)", val: 2500 },
+            { label: "5,000콩 (최대)", val: 5000 },
           ]
         : [
-            { label: "0원", val: 0 },
+            { label: "0콩", val: 0 },
             { label: "5%", val: Math.round((maxBet * 0.05) / 100) * 100 },
             { label: "10%", val: Math.round((maxBet * 0.1) / 100) * 100 },
             { label: "25%", val: Math.round((maxBet * 0.25) / 100) * 100 },
             { label: "50%", val: Math.round((maxBet * 0.5) / 100) * 100 },
-            { label: "올인 (100%)", val: maxBet, danger: true },
+            { label: "전부 (100%)", val: maxBet, danger: true },
           ];
 
     presets.forEach((p) => {
@@ -392,23 +392,23 @@
       const win1 = b * WIN_MULTIPLIER - b * 2;
       const win3 = b * WIN_MULTIPLIER * 3;
       betPreviewRow.innerHTML = `
-        <span>안 걸고 지키는 돈: <strong>${formatWon(unbetTotal)}</strong></span>
-        <span>적중 시 순수익: <strong class="win-num">1회 ${formatSignedWon(win1)} / 3회 ${formatSignedWon(win3)}</strong></span>
-        <span>모두 실패 시 손실: <strong class="lose-num">${formatSignedWon(-b * 3)}</strong></span>
+        <span>남겨둔 콩: <strong>${formatWon(unbetTotal)}</strong></span>
+        <span>적중 시 순증가: <strong class="win-num">1회 ${formatSignedWon(win1)} / 3회 ${formatSignedWon(win3)}</strong></span>
+        <span>모두 실패 시 감소: <strong class="lose-num">${formatSignedWon(-b * 3)}</strong></span>
       `;
     } else if (state.experiment === "exp1") {
       const keep = EXP1_ROUND_ALLOWANCE - b;
       betPreviewRow.innerHTML = `
-        <span>안 걸고 지키는 돈: <strong>${formatWon(keep)}</strong></span>
-        <span>적중 시 순수익: <strong class="win-num">+${formatWon(b * WIN_MULTIPLIER)}</strong></span>
-        <span>실패 시 손실: <strong class="lose-num">-${formatWon(b)}</strong></span>
+        <span>남겨둔 콩: <strong>${formatWon(keep)}</strong></span>
+        <span>적중 시 순증가: <strong class="win-num">+${formatWon(b * WIN_MULTIPLIER)}</strong></span>
+        <span>실패 시 감소: <strong class="lose-num">-${formatWon(b)}</strong></span>
       `;
     } else {
       const pct = state.balance > 0 ? ((b / state.balance) * 100).toFixed(1) : "0.0";
       betPreviewRow.innerHTML = `
-        <span>보유 자금 대비 비율: <strong>${pct}%</strong></span>
-        <span>적중 시 순수익: <strong class="win-num">+${formatWon(b * WIN_MULTIPLIER)}</strong></span>
-        <span>실패 시 손실: <strong class="lose-num">-${formatWon(b)}</strong></span>
+        <span>보유 콩 대비 비율: <strong>${pct}%</strong></span>
+        <span>적중 시 순증가: <strong class="win-num">+${formatWon(b * WIN_MULTIPLIER)}</strong></span>
+        <span>실패 시 감소: <strong class="lose-num">-${formatWon(b)}</strong></span>
       `;
     }
   }
@@ -516,16 +516,16 @@
 
       if (bet === 0) {
         outcomeBanner.className = "outcome-banner neutral";
-        outcomeBanner.textContent = `무베팅 완료 (기본금 +15,000원 적립)`;
+        outcomeBanner.textContent = `미투입 완료 (기본 콩 +15,000콩 적립)`;
       } else if (blockNet > 0) {
         stageCard.classList.add("win-state");
         outcomeBanner.className = "outcome-banner win";
-        outcomeBanner.textContent = `3회 중 ${hitCount}회 적중 · 순수익 ${formatSignedWon(blockNet)} (기본금 포함 +${formatWon(15000 + blockNet)})`;
+        outcomeBanner.textContent = `3회 중 ${hitCount}회 적중 · 순증가 ${formatSignedWon(blockNet)} (기본 콩 포함 +${formatWon(15000 + blockNet)})`;
         window.launchConfetti(42);
       } else {
         stageCard.classList.add("lose-state");
         outcomeBanner.className = "outcome-banner lose";
-        outcomeBanner.textContent = `3회 모두 미적중 · 손실 ${formatSignedWon(blockNet)} (잔여 기본금 +${formatWon(15000 + blockNet)})`;
+        outcomeBanner.textContent = `3회 모두 미적중 · 감소 ${formatSignedWon(blockNet)} (잔여 기본 콩 +${formatWon(15000 + blockNet)})`;
       }
     } else {
       // 단일 라운드 (실험 1 즉각 or 실험 2)
@@ -567,12 +567,12 @@
         outcomeBanner.className = "outcome-banner neutral";
         outcomeBanner.textContent =
           state.experiment === "exp1"
-            ? `무베팅 완료 · 기본금 +5,000원 적립 (나온 눈금: ${rolled})`
-            : `무베팅 완료 · 관전 처리 (나온 눈금: ${rolled})`;
+            ? `미투입 완료 · 기본 콩 +5,000콩 적립 (나온 눈금: ${rolled})`
+            : `미투입 완료 · 관전 처리 (나온 눈금: ${rolled})`;
       } else if (hit) {
         stageCard.classList.add("win-state");
         outcomeBanner.className = "outcome-banner win";
-        outcomeBanner.textContent = `적중 · 눈금 ${rolled} (순수익 ${formatSignedWon(profit)})`;
+        outcomeBanner.textContent = `적중 · 눈금 ${rolled} (순증가 ${formatSignedWon(profit)})`;
         window.launchConfetti(36);
       } else {
         stageCard.classList.add("lose-state");
@@ -580,9 +580,9 @@
         if (state.experiment === "exp2" && state.balance <= 0) {
           state.balance = 0;
           state.isBankrupt = true;
-          outcomeBanner.textContent = `파산 · 눈금 ${rolled} (전액 ${formatWon(bet)} 손실, 잔액 0원)`;
+          outcomeBanner.textContent = `콩 소진 · 눈금 ${rolled} (전부 ${formatWon(bet)} 감소, 잔여 0콩)`;
         } else {
-          outcomeBanner.textContent = `미적중 · 눈금 ${rolled} (손실 -${formatWon(bet)})`;
+          outcomeBanner.textContent = `미적중 · 눈금 ${rolled} (감소 -${formatWon(bet)})`;
         }
       }
     }
@@ -630,7 +630,7 @@
     }
 
     resTitle.textContent = state.isBankrupt
-      ? `${state.history.length}라운드 파산`
+      ? `${state.history.length}라운드 콩 소진`
       : "12라운드 실험 완료";
 
     const netVsBase = state.balance - 60000;
@@ -652,23 +652,23 @@
           : "3라운드를 묶어서 결과를 확인하는 방식";
       insightBox.innerHTML = `
         <strong>실험 1 분석 (${modeText})</strong><br />
-        매 라운드 5,000원 한도 대비 평균 베팅 비율: <strong>${(avgPct * 100).toFixed(1)}%</strong><br />
+        매 라운드 5,000콩 한도 대비 평균 투입 비율: <strong>${(avgPct * 100).toFixed(1)}%</strong><br />
         ${
           state.exp1Mode === "immediate"
-            ? "즉각 확인 방식과 3라운드 묶음 방식 간 베팅 비율 차이 비교 권장"
-            : "3라운드 묶음 확인 시 손실 체감 빈도 감소에 따른 베팅 비율 변화 확인"
+            ? "즉각 확인 방식과 3라운드 묶음 방식 간 콩 투입 비율 차이 비교 권장"
+            : "3라운드 묶음 확인 시 감소 체감 빈도 저하에 따른 투입 비율 변화 확인"
         }
       `;
     } else {
       insightBox.innerHTML = `
         <strong>실험 2 분석 (켈리 기준 최적 비율: 6.67%)</strong><br />
-        보유 자금 대비 평균 베팅 비율: <strong>${(avgPct * 100).toFixed(1)}%</strong><br />
+        보유 콩 대비 평균 투입 비율: <strong>${(avgPct * 100).toFixed(1)}%</strong><br />
         ${
           state.isBankrupt
-            ? "양의 기댓값(+16.7%) 구조에서도 과베팅·올인으로 인한 파산 발생"
+            ? "양의 기댓값(+16.7%) 구조에서도 과도한 투입·전부 걸기로 인한 콩 소진 발생"
             : avgPct > 0.133
               ? "켈리 기준 2배(13.3%) 초과 구간: 장기 반복 시 음의 복리 성장 위험 구간"
-              : "켈리 기준(6.67%) 부근의 안정적 자금 관리 달성"
+              : "켈리 기준(6.67%) 부근의 안정적 콩 관리 달성"
         }
       `;
     }
@@ -682,7 +682,7 @@
       .map((h) => {
         const resClass = h.profit > 0 ? "gain-text" : h.profit < 0 ? "loss-text" : "";
         const resLabel =
-          h.bet === 0 ? "무베팅 (0원)" : h.hit ? `적중 (${formatSignedWon(h.profit)})` : `실패 (${formatSignedWon(h.profit)})`;
+          h.bet === 0 ? "미투입 (0콩)" : h.hit ? `적중 (${formatSignedWon(h.profit)})` : `실패 (${formatSignedWon(h.profit)})`;
         return `
           <tr>
             <td>${h.round}R</td>

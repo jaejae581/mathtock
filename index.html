@@ -29,7 +29,7 @@
           <div class="exp-card exp-1" id="btn-choose-exp1" role="button" tabindex="0">
             <span class="exp-badge">실험 1</span>
             <span class="exp-title">손실회피 게임</span>
-            <span class="exp-sub">유리 그니즈 &amp; 포터스 실험<br />라운드당 5,000원 · 총 12라운드</span>
+            <span class="exp-sub">유리 그니즈 &amp; 포터스 실험<br />라운드당 5,000콩 · 총 12라운드</span>
             <button type="button" class="help-q-btn" data-help="exp1" aria-label="실험 1 설명">
               ?
             </button>
@@ -38,7 +38,7 @@
           <div class="exp-card exp-2" id="btn-choose-exp2" role="button" tabindex="0">
             <span class="exp-badge">실험 2</span>
             <span class="exp-title">자금 관리 · 켈리 기준</span>
-            <span class="exp-sub">올인 위험 및 복리 성장<br />60,000원 스타트 · 총 12라운드</span>
+            <span class="exp-sub">올인 위험 및 복리 성장<br />60,000콩 스타트 · 총 12라운드</span>
             <button type="button" class="help-q-btn" data-help="exp2" aria-label="실험 2 설명">
               ?
             </button>
@@ -53,7 +53,7 @@
         <span class="pill-tag">실험 1 · 손실회피 실험</span>
         <h1 class="section-heading">결과 확인 방식 선택</h1>
         <p class="section-desc">
-          매 라운드 5,000원 지급 (이월 불가) · 눈금 2개 적중 시 순수익 2.5배
+          매 라운드 5,000콩 지급 (이월 불가) · 눈금 2개 적중 시 순수익 2.5배
         </p>
 
         <div class="mode-cards">
@@ -61,7 +61,7 @@
             <span class="mode-code">TYPE A</span>
             <h2>즉각 결과 확인</h2>
             <p>
-              매 라운드 눈금 2개 및 베팅 금액 결정 후<br />
+              매 라운드 눈금 2개 및 사용할 콩 결정 후<br />
               결과 즉시 확인
             </p>
             <span class="mode-meta">1라운드 × 12회</span>
@@ -71,7 +71,7 @@
             <span class="mode-code">TYPE B</span>
             <h2>3라운드 묶음 확인</h2>
             <p>
-              3라운드 공통 눈금 2개 및 회당 베팅 금액 결정 후<br />
+              3라운드 공통 눈금 2개 및 회당 사용할 콩 결정 후<br />
               주사위 3개 동시 확인
             </p>
             <span class="mode-meta">3라운드 × 4회</span>
@@ -115,36 +115,36 @@
             </div>
           </div>
 
-          <!-- 가운데: 누적 자산, 손익 통산, 베팅 금액 결정 -->
+          <!-- 가운데: 누적 콩, 증감 통산, 사용할 콩 결정 -->
           <div class="col-center">
             <div class="hud-card hud-balance">
-              <span class="hud-label" id="hud-balance-label">현재 누적 자산</span>
-              <strong class="hud-value" id="hud-balance">0원</strong>
+              <span class="hud-label" id="hud-balance-label">현재 누적 콩</span>
+              <strong class="hud-value" id="hud-balance">0콩</strong>
             </div>
 
             <div class="hud-card hud-pnl">
               <div class="hud-pnl-top">
-                <span class="gain-text" id="hud-total-won">+0원</span>
-                <span class="loss-text" id="hud-total-lost">-0원</span>
+                <span class="gain-text" id="hud-total-won">+0콩</span>
+                <span class="loss-text" id="hud-total-lost">-0콩</span>
               </div>
               <div class="hud-pnl-main">
-                <span class="hud-label">손익 통산</span>
-                <strong class="hud-pnl-value" id="hud-net-bet">0원</strong>
+                <span class="hud-label">증감 통산</span>
+                <strong class="hud-pnl-value" id="hud-net-bet">0콩</strong>
               </div>
             </div>
 
             <div class="controls-panel" id="controls-panel">
               <div class="control-block">
                 <div class="control-title-row">
-                  <h3 id="bet-title">2. 베팅 금액 결정</h3>
-                  <span class="bet-amount-display" id="bet-amount-display">0원</span>
+                  <h3 id="bet-title">2. 사용할 콩 결정</h3>
+                  <span class="bet-amount-display" id="bet-amount-display">0콩</span>
                 </div>
 
                 <div class="bet-slider-row">
                   <input type="range" id="bet-slider" min="0" max="5000" step="500" value="0" />
                   <div class="bet-input-wrap">
                     <input type="number" id="bet-number" min="0" max="5000" step="100" value="0" />
-                    <span>원</span>
+                    <span>콩</span>
                   </div>
                 </div>
 
@@ -167,9 +167,9 @@
                     <tr>
                       <th>R</th>
                       <th>선택</th>
-                      <th>베팅</th>
+                      <th>투입</th>
                       <th>결과</th>
-                      <th>손익</th>
+                      <th>증감</th>
                       <th>누적</th>
                     </tr>
                   </thead>
@@ -199,19 +199,19 @@
 
         <div class="result-summary-grid">
           <div class="res-stat">
-            <span>최종 보유 자산</span>
-            <strong id="res-final-balance">0원</strong>
+            <span>최종 보유 콩</span>
+            <strong id="res-final-balance">0콩</strong>
           </div>
           <div class="res-stat">
-            <span>기본 자금(60,000원) 대비</span>
-            <strong id="res-net-profit">0원</strong>
+            <span>기본 콩(60,000콩) 대비</span>
+            <strong id="res-net-profit">0콩</strong>
           </div>
           <div class="res-stat">
             <span>적중 횟수</span>
             <strong id="res-win-count">0 / 12</strong>
           </div>
           <div class="res-stat">
-            <span>평균 베팅 비율</span>
+            <span>평균 투입 비율</span>
             <strong id="res-avg-bet-pct">0%</strong>
           </div>
         </div>
@@ -226,10 +226,10 @@
                 <tr>
                   <th>라운드</th>
                   <th>선택 눈금</th>
-                  <th>베팅액</th>
+                  <th>투입 콩</th>
                   <th>나온 눈금</th>
                   <th>결과</th>
-                  <th>누적 자산</th>
+                  <th>누적 콩</th>
                 </tr>
               </thead>
               <tbody id="result-history-body"></tbody>
