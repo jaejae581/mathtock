@@ -13,6 +13,7 @@
     totalLost: 0,
     selectedFaces: [],
     betAmount: 0,
+    betPercent: null, // exp2에서 % 버튼 선택 시 비율 유지용
     isRolling: false,
     roundFinished: false,
     isBankrupt: false,
@@ -214,6 +215,7 @@
     state.totalLost = 0;
     state.selectedFaces = [];
     state.betAmount = 0;
+    state.betPercent = experiment === "exp2" ? 0 : null;
     state.isRolling = false;
     state.roundFinished = false;
     state.isBankrupt = false;
@@ -230,7 +232,10 @@
     const bundled = isBundled();
     const maxBet = getMaxBet();
 
-    // 기본 베팅값은 직전 라운드 값을 유지하되 상한을 넘지 않게 보정
+    // 실험 2에서 퍼센트가 고정되어 있으면 현재 보유 코인 기준으로 자동 재계산
+    if (state.experiment === "exp2" && state.betPercent !== null) {
+      state.betAmount = Math.round(maxBet * (state.betPercent / 100));
+    }
     if (state.betAmount > maxBet) {
       state.betAmount = maxBet;
     }
@@ -354,12 +359,12 @@
             { label: "5,000", val: 5000 },
           ]
         : [
-            { label: "0", val: 0 },
-            { label: "5%", val: Math.round((maxBet * 0.05) / 100) * 100 },
-            { label: "10%", val: Math.round((maxBet * 0.1) / 100) * 100 },
-            { label: "25%", val: Math.round((maxBet * 0.25) / 100) * 100 },
-            { label: "50%", val: Math.round((maxBet * 0.5) / 100) * 100 },
-            { label: "100%", val: maxBet, danger: true },
+            { label: "0%", pct: 0, val: 0 },
+            { label: "5%", pct: 5, val: Math.round(maxBet * 0.05) },
+            { label: "10%", pct: 10, val: Math.round(maxBet * 0.1) },
+            { label: "25%", pct: 25, val: Math.round(maxBet * 0.25) },
+            { label: "50%", pct: 50, val: Math.round(maxBet * 0.5) },
+            { label: "100%", pct: 100, val: maxBet, danger: true },
           ];
 
     presets.forEach((p) => {
@@ -367,9 +372,15 @@
       btn.type = "button";
       btn.className = `quick-bet-btn${p.danger ? " danger" : ""}`;
       btn.dataset.val = String(p.val);
+      if (p.pct !== undefined) btn.dataset.pct = String(p.pct);
       btn.textContent = p.label;
       btn.addEventListener("click", () => {
         if (state.isRolling || state.roundFinished) return;
+        if (state.experiment === "exp2" && p.pct !== undefined) {
+          state.betPercent = p.pct;
+        } else {
+          state.betPercent = null;
+        }
         syncBetValue(Math.min(maxBet, Math.max(0, p.val)));
       });
       quickBetRow.appendChild(btn);
@@ -383,11 +394,22 @@
     state.betAmount = val;
     betSlider.value = String(val);
     betNumber.value = String(val);
-    betAmountDisplay.textContent = isBundled()
-      ? `회당 ${formatWon(val)} (총 ${formatWon(val * 3)})`
-      : formatWon(val);
+    if (isBundled()) {
+      betAmountDisplay.textContent = `회당 ${formatWon(val)} (총 ${formatWon(val * 3)})`;
+    } else if (state.experiment === "exp2" && state.betPercent !== null) {
+      betAmountDisplay.textContent = `${formatWon(val)} (${state.betPercent}%)`;
+    } else {
+      betAmountDisplay.textContent = formatWon(val);
+    }
     quickBetRow.querySelectorAll(".quick-bet-btn").forEach((btn) => {
-      btn.classList.toggle("active", Number(btn.dataset.val) === val);
+      if (state.experiment === "exp2") {
+        btn.classList.toggle(
+          "active",
+          state.betPercent !== null && Number(btn.dataset.pct) === state.betPercent
+        );
+      } else {
+        btn.classList.toggle("active", Number(btn.dataset.val) === val);
+      }
     });
     updateBetPreview();
   }
@@ -448,11 +470,13 @@
 
   betSlider.addEventListener("input", () => {
     if (state.isRolling || state.roundFinished) return;
+    state.betPercent = null;
     syncBetValue(Number(betSlider.value));
   });
 
   betNumber.addEventListener("input", () => {
     if (state.isRolling || state.roundFinished) return;
+    state.betPercent = null;
     syncBetValue(Number(betNumber.value));
   });
 
