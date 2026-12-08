@@ -57,7 +57,6 @@
   const outcomeBanner = document.getElementById("outcome-banner");
 
   const faceButtons = document.querySelectorAll(".face-btn");
-  const selectedFacesText = document.getElementById("selected-faces-text");
   const betTitle = document.getElementById("bet-title");
   const betAmountDisplay = document.getElementById("bet-amount-display");
   const betSlider = document.getElementById("bet-slider");
@@ -276,6 +275,9 @@
     syncBetValue(state.betAmount);
     updateFaceButtonsUI();
 
+    btnRoll.textContent = bundled
+      ? `${state.round}~${state.round + 2}라운드 주사위 굴리기`
+      : `${state.round}라운드 주사위 굴리기`;
     btnRoll.classList.remove("hidden");
     btnNextRound.classList.add("hidden");
     setControlsEnabled(true);
@@ -393,14 +395,6 @@
       const face = Number(btn.dataset.face);
       btn.classList.toggle("selected", state.selectedFaces.includes(face));
     });
-    if (state.selectedFaces.length === 0) {
-      selectedFacesText.textContent = "선택 눈금: 없음";
-    } else if (state.selectedFaces.length === 1) {
-      selectedFacesText.textContent = `선택 눈금: [${state.selectedFaces[0]}] (1개 추가 선택)`;
-    } else {
-      const sorted = [...state.selectedFaces].sort((a, b) => a - b);
-      selectedFacesText.textContent = `선택 눈금: [${sorted.join(", ")}] (당첨 확률 33.3%)`;
-    }
     updateRollButtonState();
   }
 

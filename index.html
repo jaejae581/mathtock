@@ -83,85 +83,90 @@
       </div>
     </section>
 
-    <!-- 3. 게임 플레이 화면 (스크롤 없이 한 화면에 맞춘 구성) -->
+    <!-- 3. 게임 플레이 화면 (좌: 주사위·눈금 / 우: 자금·베팅) -->
     <section id="screen-game" class="screen">
-      <div class="hud-bar">
-        <div class="hud-card">
-          <span class="hud-label">진행 라운드</span>
-          <strong class="hud-value" id="hud-round">1 / 12</strong>
-          <span class="hud-sub" id="hud-mode-label">실험 1</span>
-        </div>
+      <div class="game-split">
+        <div class="game-left">
+          <div class="stage-card" id="stage-card">
+            <div class="stage-header">
+              <span class="rule-chip">적중 시 <strong>순수익 +2.5배</strong> (원금 포함 3.5배)</span>
+              <span class="rule-chip" id="stage-budget-chip">이번 라운드 한도: 5,000원</span>
+            </div>
 
-        <div class="hud-card hud-balance">
-          <span class="hud-label" id="hud-balance-label">현재 누적 자산</span>
-          <strong class="hud-value" id="hud-balance">0원</strong>
-          <span class="hud-sub" id="hud-balance-sub">안전 적립금 포함</span>
-        </div>
+            <div class="dice-arena" id="dice-arena"></div>
 
-        <div class="hud-card">
-          <span class="hud-label">누적 수익 / 손실</span>
-          <div class="hud-split">
-            <span class="gain-text" id="hud-total-won">+0원</span>
-            <span class="loss-text" id="hud-total-lost">-0원</span>
-          </div>
-          <span class="hud-sub" id="hud-net-bet">베팅 순손익: 0원</span>
-        </div>
-      </div>
-
-      <div class="stage-card" id="stage-card">
-        <div class="stage-header">
-          <span class="rule-chip">눈금 2개 적중 시 <strong>순수익 +2.5배</strong> (원금 포함 3.5배)</span>
-          <span class="rule-chip" id="stage-budget-chip">이번 라운드 한도: 5,000원</span>
-        </div>
-
-        <div class="dice-arena" id="dice-arena"></div>
-
-        <div class="outcome-banner" id="outcome-banner">
-          눈금 2개 및 베팅 금액 선택
-        </div>
-      </div>
-
-      <div class="controls-panel" id="controls-panel">
-        <div class="control-block">
-          <div class="control-title-row">
-            <h3>1. 주사위 눈금 2개 선택</h3>
-            <span class="selected-faces-text" id="selected-faces-text">선택 눈금: 없음</span>
-          </div>
-          <div class="face-picker" id="face-picker">
-            <button type="button" class="face-btn" data-face="1">1</button>
-            <button type="button" class="face-btn" data-face="2">2</button>
-            <button type="button" class="face-btn" data-face="3">3</button>
-            <button type="button" class="face-btn" data-face="4">4</button>
-            <button type="button" class="face-btn" data-face="5">5</button>
-            <button type="button" class="face-btn" data-face="6">6</button>
-          </div>
-        </div>
-
-        <div class="control-block">
-          <div class="control-title-row">
-            <h3 id="bet-title">2. 베팅 금액 결정</h3>
-            <span class="bet-amount-display" id="bet-amount-display">0원</span>
-          </div>
-
-          <div class="bet-slider-row">
-            <input type="range" id="bet-slider" min="0" max="5000" step="500" value="0" />
-            <div class="bet-input-wrap">
-              <input type="number" id="bet-number" min="0" max="5000" step="100" value="0" />
-              <span>원</span>
+            <div class="outcome-banner" id="outcome-banner">
+              눈금 2개 및 베팅 금액 선택
             </div>
           </div>
 
-          <div class="quick-bet-row" id="quick-bet-row"></div>
-          <div class="bet-preview-row" id="bet-preview-row"></div>
+          <div class="control-block panel-card">
+            <div class="control-title-row">
+              <h3>1. 주사위 눈금 2개 선택</h3>
+            </div>
+            <div class="face-picker" id="face-picker">
+              <button type="button" class="face-btn" data-face="1">1</button>
+              <button type="button" class="face-btn" data-face="2">2</button>
+              <button type="button" class="face-btn" data-face="3">3</button>
+              <button type="button" class="face-btn" data-face="4">4</button>
+              <button type="button" class="face-btn" data-face="5">5</button>
+              <button type="button" class="face-btn" data-face="6">6</button>
+            </div>
+          </div>
         </div>
 
-        <div class="action-row">
-          <button type="button" class="roll-btn" id="btn-roll">
-            주사위 굴리기
-          </button>
-          <button type="button" class="next-btn hidden" id="btn-next-round">
-            다음 라운드
-          </button>
+        <div class="game-right">
+          <div class="hud-bar">
+            <div class="hud-card">
+              <span class="hud-label">진행 라운드</span>
+              <strong class="hud-value" id="hud-round">1 / 12</strong>
+              <span class="hud-sub" id="hud-mode-label">실험 1</span>
+            </div>
+
+            <div class="hud-card hud-balance">
+              <span class="hud-label" id="hud-balance-label">현재 누적 자산</span>
+              <strong class="hud-value" id="hud-balance">0원</strong>
+              <span class="hud-sub" id="hud-balance-sub">안전 적립금 포함</span>
+            </div>
+
+            <div class="hud-card hud-pnl">
+              <span class="hud-label">누적 수익 / 손실</span>
+              <div class="hud-split">
+                <span class="gain-text" id="hud-total-won">+0원</span>
+                <span class="loss-text" id="hud-total-lost">-0원</span>
+              </div>
+              <span class="hud-sub" id="hud-net-bet">베팅 순손익: 0원</span>
+            </div>
+          </div>
+
+          <div class="controls-panel" id="controls-panel">
+            <div class="control-block">
+              <div class="control-title-row">
+                <h3 id="bet-title">2. 베팅 금액 결정</h3>
+                <span class="bet-amount-display" id="bet-amount-display">0원</span>
+              </div>
+
+              <div class="bet-slider-row">
+                <input type="range" id="bet-slider" min="0" max="5000" step="500" value="0" />
+                <div class="bet-input-wrap">
+                  <input type="number" id="bet-number" min="0" max="5000" step="100" value="0" />
+                  <span>원</span>
+                </div>
+              </div>
+
+              <div class="quick-bet-row" id="quick-bet-row"></div>
+              <div class="bet-preview-row" id="bet-preview-row"></div>
+            </div>
+
+            <div class="action-row">
+              <button type="button" class="roll-btn" id="btn-roll">
+                1라운드 주사위 굴리기
+              </button>
+              <button type="button" class="next-btn hidden" id="btn-next-round">
+                다음 라운드
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </section>

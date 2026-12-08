@@ -108,7 +108,7 @@ input:focus-visible {
 }
 
 .app-shell {
-  max-width: 960px;
+  max-width: 1120px;
   margin: 0 auto;
   padding: 12px 20px 16px;
   min-height: 100dvh;
@@ -366,17 +366,43 @@ input:focus-visible {
   border-radius: 999px;
 }
 
-/* ==================== 3. 게임 플레이 화면 (단일 화면 맞춤) ==================== */
+/* ==================== 3. 게임 플레이 화면 (좌우 2단 맞춤) ==================== */
 #screen-game.active {
-  justify-content: space-between;
-  gap: 10px;
+  justify-content: center;
+}
+
+.game-split {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 16px;
+  flex: 1;
+  align-items: stretch;
+}
+
+.game-left,
+.game-right {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.panel-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px 16px;
 }
 
 .hud-bar {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 10px;
   margin-bottom: 0;
+}
+
+.hud-pnl {
+  grid-column: 1 / -1;
 }
 
 .hud-card {
@@ -631,10 +657,12 @@ input:focus-visible {
   background-color: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: 14px;
-  padding: 14px 18px;
+  padding: 16px 18px;
+  flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  justify-content: space-between;
+  gap: 14px;
 }
 
 .control-block {
@@ -1064,6 +1092,7 @@ input:focus-visible {
 @media (max-width: 720px) {
   .experiment-grid,
   .mode-cards,
+  .game-split,
   .hud-bar,
   .result-summary-grid {
     grid-template-columns: 1fr;
