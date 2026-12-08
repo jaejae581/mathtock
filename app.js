@@ -236,10 +236,10 @@
       state.betAmount = maxBet;
     }
 
-    // 무대 초기화
+    // 무대 초기화 (레이아웃 시프트 방지를 위해 visibility로 숨김)
     stageCard.classList.remove("win-state", "lose-state");
-    outcomeBanner.className = "outcome-banner hidden";
-    outcomeBanner.textContent = "";
+    outcomeBanner.className = "outcome-banner is-empty";
+    outcomeBanner.textContent = "\u00A0";
 
     // 주사위 생성 (즉각/실험2: 1개, 묶음: 3개)
     diceArena.innerHTML = "";
@@ -496,18 +496,13 @@
       rolls.forEach((rolled, idx) => {
         const hit = chosen.includes(rolled);
         const unit = state.diceUnits[idx];
-        const badge = unit.querySelector(".dice-result-badge");
         const profit = bet === 0 ? 0 : hit ? bet * WIN_MULTIPLIER : -bet;
 
         if (hit) {
           hitCount++;
           unit.classList.add("hit");
-          badge.className = "dice-result-badge hit";
-          badge.textContent = bet > 0 ? `적중! (${rolled}) +${formatWon(profit)}` : `적중 (${rolled})`;
         } else {
           unit.classList.add("miss");
-          badge.className = "dice-result-badge miss";
-          badge.textContent = bet > 0 ? `실패 (${rolled}) -${formatWon(bet)}` : `미적중 (${rolled})`;
         }
 
         if (profit > 0) state.totalWon += profit;
@@ -548,18 +543,13 @@
 
       const hit = chosen.includes(rolled);
       const unit = state.diceUnits[0];
-      const badge = unit.querySelector(".dice-result-badge");
       const profit = bet === 0 ? 0 : hit ? bet * WIN_MULTIPLIER : -bet;
       const maxBudget = getMaxBet();
 
       if (hit) {
         unit.classList.add("hit");
-        badge.className = "dice-result-badge hit";
-        badge.textContent = `눈금 ${rolled} 적중!`;
       } else {
         unit.classList.add("miss");
-        badge.className = "dice-result-badge miss";
-        badge.textContent = `눈금 ${rolled} (미적중)`;
       }
 
       if (profit > 0) state.totalWon += profit;

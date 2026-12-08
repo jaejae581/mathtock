@@ -535,14 +535,6 @@ input:focus-visible {
 
 .stage-card.lose-state {
   border-color: var(--lose);
-  animation: stageShake 0.4s ease;
-}
-
-@keyframes stageShake {
-  0%, 100% { transform: translateX(0); }
-  25% { transform: translateX(-6px); }
-  50% { transform: translateX(6px); }
-  75% { transform: translateX(-4px); }
 }
 
 .stage-header {
@@ -684,13 +676,21 @@ input:focus-visible {
 
 .outcome-banner {
   width: 100%;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   text-align: center;
-  padding: 12px 16px;
+  padding: 8px 14px;
   border-radius: 10px;
   background-color: var(--bg-main);
   border: 1px solid var(--border);
-  font-size: 0.96rem;
+  font-size: 0.92rem;
   font-weight: 600;
+}
+
+.outcome-banner.is-empty {
+  visibility: hidden;
 }
 
 .outcome-banner.win {
@@ -729,8 +729,8 @@ input:focus-visible {
   border-radius: 14px;
   padding: 12px 14px;
   flex: 1;
-  min-height: 220px;
-  max-height: 460px;
+  height: 0;
+  min-height: 100%;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -897,10 +897,12 @@ input:focus-visible {
 }
 
 .bet-preview-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 14px;
-  font-size: 0.85rem;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px 10px;
+  min-height: 44px;
+  align-content: start;
+  font-size: 0.82rem;
   color: var(--text-muted);
 }
 
@@ -1194,6 +1196,12 @@ input:focus-visible {
 @media (max-width: 900px) {
   .game-columns {
     grid-template-columns: 1fr;
+  }
+
+  .live-history-card {
+    height: auto;
+    min-height: 240px;
+    max-height: 360px;
   }
 }
 

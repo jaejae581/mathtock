@@ -22,10 +22,10 @@
     const unit = document.createElement("div");
     unit.className = "dice-unit";
 
-    if (showChrome) {
+    if (showChrome && labelText) {
       const tag = document.createElement("span");
       tag.className = "dice-round-tag";
-      tag.textContent = labelText || "주사위";
+      tag.textContent = labelText;
       unit.appendChild(tag);
     }
 
@@ -54,25 +54,13 @@
     scene.appendChild(cube);
     unit.appendChild(scene);
 
-    if (showChrome) {
-      const badge = document.createElement("span");
-      badge.className = "dice-result-badge";
-      badge.textContent = "";
-      unit.appendChild(badge);
-    }
-
     return unit;
   };
 
   window.rollDiceUnit = function rollDiceUnit(unit, targetFace, delayMs = 0) {
     return new Promise((resolve) => {
       const cube = unit.querySelector(".dice-cube");
-      const badge = unit.querySelector(".dice-result-badge");
       unit.classList.remove("hit", "miss");
-      if (badge) {
-        badge.className = "dice-result-badge";
-        badge.textContent = "회전 중";
-      }
 
       setTimeout(() => {
         const prevX = parseInt(cube.dataset.spinX || "0", 10);
