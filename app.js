@@ -236,10 +236,8 @@
 
     // 무대 초기화
     stageCard.classList.remove("win-state", "lose-state");
-    outcomeBanner.className = "outcome-banner";
-    outcomeBanner.textContent = bundled
-      ? `라운드 ${state.round}~${state.round + 2} 공통 눈금 2개 및 회당 베팅액 선택`
-      : "눈금 2개 및 베팅 금액 선택";
+    outcomeBanner.className = "outcome-banner hidden";
+    outcomeBanner.textContent = "";
 
     // 주사위 생성 (즉각/실험2: 1개, 묶음: 3개)
     diceArena.innerHTML = "";
@@ -312,7 +310,40 @@
     hudTotalWon.textContent = `+${formatWon(state.totalWon)}`;
     hudTotalLost.textContent = `-${formatWon(state.totalLost)}`;
     const net = state.totalWon - state.totalLost;
-    hudNetBet.textContent = `베팅 순손익: ${formatSignedWon(net)}`;
+    hudNetBet.textContent = formatSignedWon(net);
+    hudNetBet.className = `hud-pnl-value ${net > 0 ? "gain-text" : net < 0 ? "loss-text" : ""}`;
+    renderLiveHistory();
+  }
+
+  function renderLiveHistory() {
+    const tbody = document.getElementById("live-history-body");
+    const countEl = document.getElementById("live-history-count");
+    if (!tbody || !countEl) return;
+    countEl.textContent = `${state.history.length} / ${TOTAL_ROUNDS}`;
+    if (state.history.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="6" style="color: var(--text-muted);">기록 없음</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = state.history
+      .map((h) => {
+        const resClass = h.profit > 0 ? "gain-text" : h.profit < 0 ? "loss-text" : "";
+        const profitText = h.bet === 0 ? "0원" : formatSignedWon(h.profit);
+        return `
+          <tr>
+            <td>${h.round}R</td>
+            <td>[${h.faces}]</td>
+            <td>${formatWon(h.bet)}</td>
+            <td><strong>${h.rolled}</strong></td>
+            <td class="${resClass}"><strong>${profitText}</strong></td>
+            <td>${formatWon(h.balanceAfter)}</td>
+          </tr>
+        `;
+      })
+      .join("");
+    const scrollBox = tbody.closest(".live-table-scroll");
+    if (scrollBox) {
+      scrollBox.scrollTop = scrollBox.scrollHeight;
+    }
   }
 
   function renderQuickBetButtons(maxBet) {
@@ -659,61 +690,7 @@
       `;
     }
 
-    renderResultChart();
     renderHistoryTable();
-  }
-
-  function renderResultChart() {
-    const wrap = document.getElementById("result-chart-wrap");
-    const points = [state.experiment === "exp1" ? 0 : EXP2_START_BALANCE];
-    state.history.forEach((h) => points.push(h.balanceAfter));
-
-    const width = 760;
-    const height = 240;
-    const padL = 62;
-    const padR = 24;
-    const padT = 22;
-    const padB = 34;
-
-    const maxVal = Math.max(65000, ...points) * 1.08;
-    const minVal = Math.min(0, ...points);
-    const span = Math.max(1000, maxVal - minVal);
-
-    const xStep = (width - padL - padR) / Math.max(1, points.length - 1);
-    const getX = (i) => padL + i * xStep;
-    const getY = (v) => padT + ((maxVal - v) / span) * (height - padT - padB);
-
-    const baseLineY = getY(60000);
-    const polyPoints = points.map((v, i) => `${getX(i).toFixed(1)},${getY(v).toFixed(1)}`).join(" ");
-
-    const circles = points
-      .map(
-        (v, i) =>
-          `<circle cx="${getX(i).toFixed(1)}" cy="${getY(v).toFixed(1)}" r="4.5" fill="#38bdf8" stroke="#0f172a" stroke-width="2">
-             <title>${i}라운드: ${formatWon(v)}</title>
-           </circle>`
-      )
-      .join("");
-
-    const xLabels = points
-      .map(
-        (_, i) =>
-          `<text x="${getX(i).toFixed(1)}" y="${height - 10}" fill="#94a3b8" font-size="11" text-anchor="middle">${i}R</text>`
-      )
-      .join("");
-
-    wrap.innerHTML = `
-      <svg viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg">
-        <line x1="${padL}" y1="${baseLineY.toFixed(1)}" x2="${width - padR}" y2="${baseLineY.toFixed(1)}"
-              stroke="#facc15" stroke-width="1.5" stroke-dasharray="5 5" opacity="0.65" />
-        <text x="${padL - 8}" y="${baseLineY.toFixed(1) + 4}" fill="#facc15" font-size="11" text-anchor="end">6만</text>
-        <text x="${padL - 8}" y="${getY(maxVal) + 12}" fill="#94a3b8" font-size="11" text-anchor="end">${Math.round(maxVal / 1000)}천</text>
-        <text x="${padL - 8}" y="${getY(0) + 4}" fill="#94a3b8" font-size="11" text-anchor="end">0</text>
-        <polyline fill="none" stroke="#38bdf8" stroke-width="3" stroke-linejoin="round" points="${polyPoints}" />
-        ${circles}
-        ${xLabels}
-      </svg>
-    `;
   }
 
   function renderHistoryTable() {

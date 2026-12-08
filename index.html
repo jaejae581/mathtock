@@ -95,9 +95,7 @@
 
             <div class="dice-arena" id="dice-arena"></div>
 
-            <div class="outcome-banner" id="outcome-banner">
-              눈금 2개 및 베팅 금액 선택
-            </div>
+            <div class="outcome-banner hidden" id="outcome-banner"></div>
           </div>
 
           <div class="control-block panel-card">
@@ -130,12 +128,14 @@
             </div>
 
             <div class="hud-card hud-pnl">
-              <span class="hud-label">누적 수익 / 손실</span>
-              <div class="hud-split">
+              <div class="hud-pnl-top">
                 <span class="gain-text" id="hud-total-won">+0원</span>
                 <span class="loss-text" id="hud-total-lost">-0원</span>
               </div>
-              <span class="hud-sub" id="hud-net-bet">베팅 순손익: 0원</span>
+              <div class="hud-pnl-main">
+                <span class="hud-label">손익 통산</span>
+                <strong class="hud-pnl-value" id="hud-net-bet">0원</strong>
+              </div>
             </div>
           </div>
 
@@ -165,6 +165,28 @@
               <button type="button" class="next-btn hidden" id="btn-next-round">
                 다음 라운드
               </button>
+            </div>
+          </div>
+
+          <div class="live-history-card">
+            <div class="live-history-head">
+              <h3>진행 내역</h3>
+              <span class="live-history-count" id="live-history-count">0 / 12</span>
+            </div>
+            <div class="table-scroll live-table-scroll">
+              <table class="history-table compact">
+                <thead>
+                  <tr>
+                    <th>R</th>
+                    <th>선택</th>
+                    <th>베팅</th>
+                    <th>결과</th>
+                    <th>손익</th>
+                    <th>누적</th>
+                  </tr>
+                </thead>
+                <tbody id="live-history-body"></tbody>
+              </table>
             </div>
           </div>
         </div>
@@ -197,11 +219,6 @@
         </div>
 
         <div class="result-insight-box" id="result-insight-box"></div>
-
-        <div class="chart-card">
-          <h3>라운드별 자산 변화 추이</h3>
-          <div id="result-chart-wrap"></div>
-        </div>
 
         <div class="history-card">
           <h3>라운드별 상세 기록</h3>
