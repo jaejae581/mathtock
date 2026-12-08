@@ -907,9 +907,9 @@
     }
 
     renderSimQuickButtons();
+    resetSimResultsUI();
     syncSimValue(simState.value);
     updateSimFacesUI();
-    resetSimResultsUI();
     showScreen("sim");
   }
 
@@ -944,6 +944,12 @@
     });
   }
 
+  function getSimExpectedValue() {
+    return simState.experiment === "exp1"
+      ? 60000 + 2 * simState.value
+      : 60000 * Math.pow(1 + simState.value / 600, TOTAL_ROUNDS);
+  }
+
   function syncSimValue(raw) {
     const maxVal = simState.experiment === "exp1" ? 5000 : 100;
     let v = Number.isFinite(raw) ? raw : 0;
@@ -961,6 +967,7 @@
     simQuickRow.querySelectorAll(".quick-bet-btn").forEach((btn) => {
       btn.classList.toggle("active", Math.abs(Number(btn.dataset.val) - v) < 0.05);
     });
+    simStatExpected.textContent = formatWon(getSimExpectedValue());
   }
 
   function updateSimFacesUI() {
@@ -999,7 +1006,7 @@
     simStatAvg.textContent = "-";
     simStatMed.textContent = "-";
     simStatAbove.textContent = "-";
-    simStatExpected.textContent = "-";
+    simStatExpected.textContent = formatWon(getSimExpectedValue());
     simStatMax.textContent = "-";
     simStatMin.textContent = "-";
     simStatStd.textContent = "-";
@@ -1569,10 +1576,7 @@
     const mid = Math.floor(n / 2);
     const med = n % 2 === 0 ? (sorted[mid - 1] + sorted[mid]) / 2 : sorted[mid];
 
-    const expectedVal =
-      simState.experiment === "exp1"
-        ? 60000 + 2 * simState.value
-        : 60000 * Math.pow(1 + simState.value / 600, TOTAL_ROUNDS);
+    const expectedVal = getSimExpectedValue();
 
     simStatAvg.textContent = formatWon(mean);
     simStatMed.textContent = formatWon(med);
