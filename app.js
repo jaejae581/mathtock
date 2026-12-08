@@ -342,27 +342,29 @@
 
   function renderQuickBetButtons(maxBet) {
     quickBetRow.innerHTML = "";
+    quickBetRow.className = `quick-bet-row ${state.experiment === "exp1" ? "cols-4" : "cols-3"}`;
     const presets =
       state.experiment === "exp1"
         ? [
-            { label: "0콩 (미투입)", val: 0 },
-            { label: "1,000콩", val: 1000 },
-            { label: "2,500콩 (절반)", val: 2500 },
-            { label: "5,000콩 (최대)", val: 5000 },
+            { label: "0", val: 0 },
+            { label: "1,000", val: 1000 },
+            { label: "2,500", val: 2500 },
+            { label: "5,000", val: 5000 },
           ]
         : [
-            { label: "0콩", val: 0 },
+            { label: "0", val: 0 },
             { label: "5%", val: Math.round((maxBet * 0.05) / 100) * 100 },
             { label: "10%", val: Math.round((maxBet * 0.1) / 100) * 100 },
             { label: "25%", val: Math.round((maxBet * 0.25) / 100) * 100 },
             { label: "50%", val: Math.round((maxBet * 0.5) / 100) * 100 },
-            { label: "전부 (100%)", val: maxBet, danger: true },
+            { label: "100%", val: maxBet, danger: true },
           ];
 
     presets.forEach((p) => {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = `quick-bet-btn${p.danger ? " danger" : ""}`;
+      btn.dataset.val = String(p.val);
       btn.textContent = p.label;
       btn.addEventListener("click", () => {
         if (state.isRolling || state.roundFinished) return;
@@ -382,6 +384,9 @@
     betAmountDisplay.textContent = isBundled()
       ? `회당 ${formatWon(val)} (총 ${formatWon(val * 3)})`
       : formatWon(val);
+    quickBetRow.querySelectorAll(".quick-bet-btn").forEach((btn) => {
+      btn.classList.toggle("active", Number(btn.dataset.val) === val);
+    });
     updateBetPreview();
   }
 
