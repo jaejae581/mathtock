@@ -148,16 +148,34 @@ window.EXPLANATIONS = {
         W<sub>t</sub> = 0에 도달하면 회복이 불가능한 <strong>파산 장벽(Absorbing Barrier)</strong>이 존재합니다.
       </p>
 
-      <h3>2. 켈리 기준 (Kelly Criterion, 1956) 유도</h3>
+      <h3>2. 켈리 기준 (Kelly Criterion, 1956) 상수 의미 및 유도 과정</h3>
       <p>
-        매 라운드 현재 자산의 비율 f (0 ≤ f ≤ 1)를 베팅할 때, 적중 시 자산은 (1 + bf)W<sub>t</sub>, 실패 시 (1 - f)W<sub>t</sub>가 됩니다.
-        이때 1회 시행당 <strong>기대 로그 성장률(기하평균 성장률)</strong> G(f)를 최대화하는 비율 f<sup>*</sup>는 다음과 같습니다.
+        먼저 공식에 들어가는 4가지 기호(상수·변수)의 의미는 다음과 같습니다.
+      </p>
+      <ul>
+        <li><strong>p (승률)</strong> = 2/6 = <strong>1/3</strong> (선택한 눈금 2개가 나올 확률)</li>
+        <li><strong>q (패율)</strong> = 1 - p = <strong>2/3</strong> (선택한 눈금 2개가 나오지 않을 확률)</li>
+        <li><strong>b (순배당률)</strong> = <strong>2.5</strong> (원금을 제외하고 순수하게 추가로 얻는 배수. 1,000원 걸어 3,500원 수령 시 순이익 2,500원 → 2.5배)</li>
+        <li><strong>f (투자 비율)</strong> = 현재 보유 자산 중 이번 라운드에 투입할 비율 (0 ≤ f ≤ 1)</li>
+      </ul>
+      <p>
+        현재 자산 W<sub>t</sub>의 비율 f를 투입하면, 적중 시 자산은 (1 + bf)W<sub>t</sub>가 되고 실패 시 (1 - f)W<sub>t</sub>가 됩니다.
+        반복 시행에서 1회당 <strong>기대 로그 성장률(기하평균 성장률)</strong> G(f)를 최대화하는 최적 비율 f<sup>*</sup>는 미분으로 구할 수 있습니다.
       </p>
       <div class="formula-box">
+        <strong>[1단계] 기대 로그 성장률 함수</strong><br />
         G(f) = p · ln(1 + bf) + q · ln(1 - f)<br /><br />
-        dG/df = bp/(1 + bf) - q/(1 - f) = 0  ⇒  <strong>f<sup>*</sup> = (bp - q) / b</strong><br /><br />
-        대입 (p = 1/3, q = 2/3, b = 2.5):<br />
-        f<sup>*</sup> = (2.5 × 1/3 - 2/3) / 2.5 = (1/6) / 2.5 = <strong>1/15 ≈ 6.67%</strong>
+        <strong>[2단계] f에 대해 미분하여 최댓값 조건(기울기 = 0) 찾기</strong><br />
+        dG/df = bp / (1 + bf) - q / (1 - f) = 0<br />
+        bp(1 - f) = q(1 + bf)<br />
+        bp - bpf = q + bqf<br />
+        bp - q = b(p + q)f<br /><br />
+        <strong>[3단계] p + q = 1 을 대입하여 일반식 정리</strong><br />
+        <strong>f<sup>*</sup> = (bp - q) / b</strong><br /><br />
+        <strong>[4단계] 본 게임의 상수 대입 (p = 1/3, q = 2/3, b = 2.5)</strong><br />
+        분자: bp - q = (2.5 × 1/3) - 2/3 = (2.5 - 2)/3 = 0.5/3 = 1/6<br />
+        분모: b = 2.5 = 5/2<br />
+        f<sup>*</sup> = (1/6) ÷ (5/2) = (1/6) × (2/5) = 2/30 = <strong>1/15 ≈ 6.67%</strong>
       </div>
 
       <h3>3. 과베팅(Over-betting)과 올인의 수학적 함정</h3>
