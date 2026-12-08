@@ -528,16 +528,16 @@
 
       if (bet === 0) {
         outcomeBanner.className = "outcome-banner neutral";
-        outcomeBanner.textContent = `미투입 완료 (기본 콩 +15,000콩 적립)`;
+        outcomeBanner.innerHTML = `미투입 완료<br />+15,000콩`;
       } else if (blockNet > 0) {
         stageCard.classList.add("win-state");
         outcomeBanner.className = "outcome-banner win";
-        outcomeBanner.textContent = `3회 중 ${hitCount}회 적중 · 순증가 ${formatSignedWon(blockNet)} (기본 콩 포함 +${formatWon(15000 + blockNet)})`;
+        outcomeBanner.innerHTML = `3회 중 ${hitCount}회 적중<br />${formatSignedWon(blockNet)}`;
         window.launchConfetti(42);
       } else {
         stageCard.classList.add("lose-state");
         outcomeBanner.className = "outcome-banner lose";
-        outcomeBanner.textContent = `3회 모두 미적중 · 감소 ${formatSignedWon(blockNet)} (잔여 기본 콩 +${formatWon(15000 + blockNet)})`;
+        outcomeBanner.innerHTML = `3회 모두 미적중<br />${formatSignedWon(blockNet)}`;
       }
     } else {
       // 단일 라운드 (실험 1 즉각 or 실험 2)
