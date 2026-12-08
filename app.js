@@ -28,7 +28,6 @@
     result: document.getElementById("screen-result"),
   };
 
-  const topbar = document.getElementById("topbar");
   const btnHomeNav = document.getElementById("btn-home-nav");
   const homeFloatingDice = document.getElementById("home-floating-dice");
 
@@ -82,9 +81,9 @@
     Object.values(screens).forEach((s) => s.classList.remove("active"));
     screens[name].classList.add("active");
     if (name === "home") {
-      topbar.classList.add("hidden");
+      btnHomeNav.classList.add("hidden");
     } else {
-      topbar.classList.remove("hidden");
+      btnHomeNav.classList.remove("hidden");
     }
     window.scrollTo({ top: 0, behavior: "auto" });
   }
@@ -141,7 +140,10 @@
   }
 
   document.querySelectorAll(".help-q-btn").forEach((btn) => {
-    btn.addEventListener("click", () => openHelpModal(btn.dataset.help));
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      openHelpModal(btn.dataset.help);
+    });
   });
 
   document.getElementById("btn-close-modal").addEventListener("click", closeHelpModal);

@@ -9,14 +9,15 @@
 <body>
   <div id="confetti-layer" aria-hidden="true"></div>
 
-  <div class="app-shell">
-    <header class="topbar hidden" id="topbar">
-      <button type="button" class="icon-btn" id="btn-home-nav">
-        홈
-      </button>
-    </header>
+  <button type="button" class="floating-home-btn hidden" id="btn-home-nav" aria-label="홈" title="홈">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M3 10.5L12 3l9 7.5" />
+      <path d="M5 9.5V20a1 1 0 0 0 1 1h4.5v-5.5h3V21H18a1 1 0 0 0 1-1V9.5" />
+    </svg>
+  </button>
 
-    <!-- 1. 홈 화면: 둥둥 떠다니는 3D 주사위 + 제목 + 2개 실험 버튼 + ? 버튼 -->
+  <div class="app-shell">
+    <!-- 1. 홈 화면: 둥둥 떠다니는 3D 주사위 + 제목 + 2개 실험 카드(내부 좌하단 ? 포함) -->
     <main id="screen-home" class="screen active">
       <div class="home-center">
         <div class="home-hero">
@@ -25,23 +26,19 @@
         </div>
 
         <div class="experiment-grid">
-          <div class="experiment-slot">
-            <button type="button" class="exp-main-btn exp-1" id="btn-choose-exp1">
-              <span class="exp-badge">실험 1</span>
-              <span class="exp-title">손실회피 게임</span>
-              <span class="exp-sub">유리 그니즈 &amp; 포터스 실험<br />라운드당 5,000원 · 총 12라운드</span>
-            </button>
+          <div class="exp-card exp-1" id="btn-choose-exp1" role="button" tabindex="0">
+            <span class="exp-badge">실험 1</span>
+            <span class="exp-title">손실회피 게임</span>
+            <span class="exp-sub">유리 그니즈 &amp; 포터스 실험<br />라운드당 5,000원 · 총 12라운드</span>
             <button type="button" class="help-q-btn" data-help="exp1" aria-label="실험 1 설명">
               ?
             </button>
           </div>
 
-          <div class="experiment-slot">
-            <button type="button" class="exp-main-btn exp-2" id="btn-choose-exp2">
-              <span class="exp-badge">실험 2</span>
-              <span class="exp-title">자금 관리 · 켈리 기준</span>
-              <span class="exp-sub">올인 위험 및 복리 성장<br />60,000원 스타트 · 총 12라운드</span>
-            </button>
+          <div class="exp-card exp-2" id="btn-choose-exp2" role="button" tabindex="0">
+            <span class="exp-badge">실험 2</span>
+            <span class="exp-title">자금 관리 · 켈리 기준</span>
+            <span class="exp-sub">올인 위험 및 복리 성장<br />60,000원 스타트 · 총 12라운드</span>
             <button type="button" class="help-q-btn" data-help="exp2" aria-label="실험 2 설명">
               ?
             </button>
