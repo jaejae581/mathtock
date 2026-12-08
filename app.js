@@ -689,7 +689,111 @@
       `;
     }
 
+    renderResultChart();
     renderHistoryTable();
+  }
+
+  function renderResultChart() {
+    const wrap = document.getElementById("result-chart-wrap");
+    const legendEl = document.getElementById("result-chart-legend");
+    if (!wrap || !legendEl) return;
+
+    const isExp1 = state.experiment === "exp1";
+    const points = [isExp1 ? 0 : EXP2_START_BALANCE];
+    const baseline = [isExp1 ? 0 : EXP2_START_BALANCE];
+
+    state.history.forEach((h, idx) => {
+      points.push(h.balanceAfter);
+      baseline.push(isExp1 ? (idx + 1) * EXP1_ROUND_ALLOWANCE : EXP2_START_BALANCE);
+    });
+
+    legendEl.innerHTML = `
+      <span class="legend-item">
+        <span class="legend-line" style="background-color: #38bdf8;"></span>
+        <span>${isExp1 ? "내 누적 콩" : "내 보유 콩"}</span>
+      </span>
+      <span class="legend-item">
+        <span class="legend-line dashed"></span>
+        <span>${isExp1 ? "미투입 기준선 (+5,000콩/R)" : "시작 기준선 (60,000콩)"}</span>
+      </span>
+      <span class="legend-item">
+        <span class="legend-box" style="background-color: rgba(56, 189, 248, 0.25);"></span>
+        <span>라운드별 투입 비율</span>
+      </span>
+    `;
+
+    const width = 760;
+    const height = 240;
+    const padL = 64;
+    const padR = 24;
+    const padT = 20;
+    const padB = 34;
+    const plotH = height - padT - padB;
+
+    const maxVal = Math.max(65000, ...points, ...baseline) * 1.08;
+    const minVal = 0;
+    const span = Math.max(1000, maxVal - minVal);
+
+    const xStep = (width - padL - padR) / Math.max(1, points.length - 1);
+    const getX = (i) => padL + i * xStep;
+    const getY = (v) => padT + ((maxVal - v) / span) * plotH;
+
+    // 하단 투입 비율 막대 (최대 차트 높이의 32% 사용)
+    const barW = Math.min(24, Math.max(10, xStep * 0.42));
+    const bars = state.history
+      .map((h, idx) => {
+        const ratio = h.maxBudget > 0 ? Math.min(1, h.bet / h.maxBudget) : 0;
+        const barH = ratio * (plotH * 0.32);
+        const cx = getX(idx + 1);
+        const y = height - padB - barH;
+        return `<rect x="${(cx - barW / 2).toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${barH.toFixed(1)}" rx="3" fill="rgba(56, 189, 248, 0.22)">
+          <title>${h.round}R 투입: ${(ratio * 100).toFixed(0)}% (${formatWon(h.bet)})</title>
+        </rect>`;
+      })
+      .join("");
+
+    const basePoly = baseline.map((v, i) => `${getX(i).toFixed(1)},${getY(v).toFixed(1)}`).join(" ");
+    const mainPoly = points.map((v, i) => `${getX(i).toFixed(1)},${getY(v).toFixed(1)}`).join(" ");
+
+    const circles = points
+      .map(
+        (v, i) =>
+          `<circle cx="${getX(i).toFixed(1)}" cy="${getY(v).toFixed(1)}" r="4.5" fill="#38bdf8" stroke="#0f172a" stroke-width="2">
+             <title>${i}R: ${formatWon(v)}</title>
+           </circle>`
+      )
+      .join("");
+
+    const xLabels = points
+      .map(
+        (_, i) =>
+          `<text x="${getX(i).toFixed(1)}" y="${height - 10}" fill="#94a3b8" font-size="11" text-anchor="middle">${i}R</text>`
+      )
+      .join("");
+
+    const midVal = Math.round(maxVal / 2 / 1000) * 1000;
+    const yTicks = [0, midVal, Math.round(maxVal / 1000) * 1000];
+    const gridLines = yTicks
+      .map((val) => {
+        const y = getY(val).toFixed(1);
+        const label = val === 0 ? "0" : `${(val / 1000).toLocaleString("ko-KR")}천`;
+        return `
+          <line x1="${padL}" y1="${y}" x2="${width - padR}" y2="${y}" stroke="rgba(148,163,184,0.14)" stroke-width="1" />
+          <text x="${padL - 8}" y="${Number(y) + 4}" fill="#94a3b8" font-size="11" text-anchor="end">${label}</text>
+        `;
+      })
+      .join("");
+
+    wrap.innerHTML = `
+      <svg viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg">
+        ${gridLines}
+        ${bars}
+        <polyline fill="none" stroke="#eab308" stroke-width="2" stroke-dasharray="6 5" opacity="0.8" points="${basePoly}" />
+        <polyline fill="none" stroke="#38bdf8" stroke-width="3" stroke-linejoin="round" points="${mainPoly}" />
+        ${circles}
+        ${xLabels}
+      </svg>
+    `;
   }
 
   function renderHistoryTable() {
