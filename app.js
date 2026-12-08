@@ -271,6 +271,7 @@
 
     renderQuickBetButtons(maxBet);
     syncBetValue(state.betAmount);
+    faceButtons.forEach((b) => b.classList.remove("rolled-hit", "rolled-miss"));
     updateFaceButtonsUI();
 
     btnRoll.textContent = bundled
@@ -494,6 +495,11 @@
         const unit = state.diceUnits[idx];
         const profit = bet === 0 ? 0 : hit ? bet * WIN_MULTIPLIER : -bet;
 
+        const faceBtn = document.querySelector(`.face-btn[data-face="${rolled}"]`);
+        if (faceBtn) {
+          faceBtn.classList.add(hit ? "rolled-hit" : "rolled-miss");
+        }
+
         if (hit) {
           hitCount++;
           unit.classList.add("hit");
@@ -542,6 +548,11 @@
       const profit = bet === 0 ? 0 : hit ? bet * WIN_MULTIPLIER : -bet;
       const maxBudget = getMaxBet();
 
+      const faceBtn = document.querySelector(`.face-btn[data-face="${rolled}"]`);
+      if (faceBtn) {
+        faceBtn.classList.add(hit ? "rolled-hit" : "rolled-miss");
+      }
+
       if (hit) {
         unit.classList.add("hit");
       } else {
@@ -572,12 +583,12 @@
         outcomeBanner.className = "outcome-banner neutral";
         outcomeBanner.textContent =
           state.experiment === "exp1"
-            ? `미투입 완료 · 기본 콩 +5,000콩 적립 (나온 눈금: ${rolled})`
-            : `미투입 완료 · 관전 처리 (나온 눈금: ${rolled})`;
+            ? "미투입 완료 · 기본 콩 +5,000콩 적립"
+            : "미투입 완료 · 관전 처리";
       } else if (hit) {
         stageCard.classList.add("win-state");
         outcomeBanner.className = "outcome-banner win";
-        outcomeBanner.textContent = `적중 · 눈금 ${rolled} (순증가 ${formatSignedWon(profit)})`;
+        outcomeBanner.textContent = `적중 · 순증가 ${formatSignedWon(profit)}`;
         window.launchConfetti(36);
       } else {
         stageCard.classList.add("lose-state");
@@ -585,9 +596,9 @@
         if (state.experiment === "exp2" && state.balance <= 0) {
           state.balance = 0;
           state.isBankrupt = true;
-          outcomeBanner.textContent = `콩 소진 · 눈금 ${rolled} (전부 ${formatWon(bet)} 감소, 잔여 0콩)`;
+          outcomeBanner.textContent = `콩 소진 · 전부 ${formatWon(bet)} 감소 (잔여 0콩)`;
         } else {
-          outcomeBanner.textContent = `미적중 · 눈금 ${rolled} (감소 -${formatWon(bet)})`;
+          outcomeBanner.textContent = `미적중 · 감소 -${formatWon(bet)}`;
         }
       }
     }
