@@ -1154,15 +1154,18 @@
         bins[k]++;
       }
 
-      const maxBin = Math.max(1, ...bins);
-      drawYGrid(maxBin);
+      const muK = TOTAL_ROUNDS * (1 / 3);
+      const sigmaK = Math.sqrt(TOTAL_ROUNDS * (1 / 3) * (2 / 3));
+      const peakExpected = (1 / (sigmaK * Math.sqrt(2 * Math.PI))) * nTotal;
+      const yScaleMax = Math.ceil(Math.max(1, ...bins, peakExpected) * 1.06);
+      drawYGrid(yScaleMax);
 
       const barGap = 8;
       const barW = plotW / binCount - barGap;
 
       for (let k = 0; k < binCount; k++) {
         const val = minV + k * stepV;
-        const bh = (bins[k] / maxBin) * plotH;
+        const bh = (bins[k] / yScaleMax) * plotH;
         const x = padL + k * (barW + barGap) + barGap / 2;
         const y = padT + plotH - bh;
         const isHover = k === hoverIdx;
@@ -1195,9 +1198,7 @@
       }
 
       // 이론적 정규분포 근사 곡선
-      const muK = TOTAL_ROUNDS * (1 / 3);
-      const sigmaK = Math.sqrt(TOTAL_ROUNDS * (1 / 3) * (2 / 3));
-      ctx.strokeStyle = "rgba(248, 250, 252, 0.85)";
+      ctx.strokeStyle = "rgba(248, 250, 252, 0.88)";
       ctx.lineWidth = 2;
       ctx.beginPath();
       for (let px = 0; px <= 120; px++) {
@@ -1207,7 +1208,7 @@
           Math.exp(-0.5 * Math.pow((kCont - muK) / sigmaK, 2));
         const expectedCount = pdf * nTotal;
         const x = padL + (kCont + 0.5) * (barW + barGap);
-        const y = Math.max(padT, padT + plotH - (expectedCount / maxBin) * plotH);
+        const y = padT + plotH - (expectedCount / yScaleMax) * plotH;
         if (px === 0) ctx.moveTo(x, y);
         else ctx.lineTo(x, y);
       }
@@ -1240,42 +1241,138 @@
       return;
     }
 
-    // 실험 2: 52개 세밀한 구간 막대
+    // 실험 2: 적중 횟수 k = 0..12에 따른 로그-이산 분포 (13개 막대 -> 빈 구간 없이 꽉 찬 종 모양 분포)
     const nTotal = resultsSlice.length;
-    const sorted = new Float64Array(resultsSlice).sort();
-    const p96 = sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * 0.96))];
-    const maxVal = Math.max(85000, Math.ceil((p96 * 1.08) / 10000) * 10000);
-    const binCount = 52;
-    const bins = new Array(binCount).fill(0);
-    const binSize = maxVal / binCount;
+    const ratio = simState.value / 100;
 
-    for (let i = 0; i < nTotal; i++) {
-      const idx = Math.min(binCount - 1, Math.floor(resultsSlice[i] / binSize));
-      bins[idx]++;
+    if (ratio === 0) {
+      drawYGrid(nTotal);
+      const bw = Math.min(80, plotW * 0.15);
+      const bx = padL + plotW / 2 - bw / 2;
+      ctx.fillStyle = hoverIdx === 0 ? "#7dd3fc" : "rgba(56, 189, 248, 0.8)";
+      drawTopRoundedBar(ctx, bx, padT, bw, plotH, 6);
+      simBarsMeta.push({
+        x: bx,
+        y: padT,
+        w: bw,
+        h: plotH,
+        title: "60,000콩 (0% 고정)",
+        detail: `${nTotal.toLocaleString("ko-KR")}건 (100.0%)`,
+        sub: "12라운드 전액 보유",
+      });
+      ctx.fillStyle = "#eab308";
+      ctx.font = "600 11px Pretendard, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("6만 (100%)", padL + plotW / 2, h - 7);
+      return;
     }
 
-    const maxBin = Math.max(1, ...bins);
-    drawYGrid(maxBin);
+    const binCount = TOTAL_ROUNDS + 1;
+    const expectedVals = new Array(binCount);
+    const bins = new Array(binCount).fill(0);
 
-    const barGap = 2.5;
+    for (let k = 0; k < binCount; k++) {
+      expectedVals[k] =
+        ratio >= 1
+          ? k === TOTAL_ROUNDS
+            ? Math.round(EXP2_START_BALANCE * Math.pow(1 + WIN_MULTIPLIER, TOTAL_ROUNDS))
+            : 0
+          : Math.round(
+              EXP2_START_BALANCE *
+                Math.pow(1 + WIN_MULTIPLIER * ratio, k) *
+                Math.pow(1 - ratio, TOTAL_ROUNDS - k)
+            );
+    }
+
+    if (ratio >= 1) {
+      // 100% 올인: 0콩(소진) vs 12연승
+      let zeroC = 0;
+      let winAllC = 0;
+      for (let i = 0; i < nTotal; i++) {
+        if (resultsSlice[i] === 0) zeroC++;
+        else winAllC++;
+      }
+      const maxBin = Math.max(1, zeroC, winAllC);
+      drawYGrid(maxBin);
+      const bw = Math.min(90, plotW * 0.18);
+      const x0 = padL + plotW * 0.25 - bw / 2;
+      const x1 = padL + plotW * 0.75 - bw / 2;
+      const h0 = (zeroC / maxBin) * plotH;
+      const h1 = (winAllC / maxBin) * plotH;
+
+      ctx.fillStyle = hoverIdx === 0 ? "#f87171" : "rgba(239, 68, 68, 0.8)";
+      drawTopRoundedBar(ctx, x0, padT + plotH - h0, bw, h0, 5);
+      ctx.fillStyle = hoverIdx === 1 ? "#4ade80" : "rgba(34, 197, 94, 0.8)";
+      drawTopRoundedBar(ctx, x1, padT + plotH - h1, bw, h1, 5);
+
+      simBarsMeta.push(
+        {
+          x: x0,
+          y: padT,
+          w: bw,
+          h: plotH,
+          title: "0콩 (전액 소진)",
+          detail: `${zeroC.toLocaleString("ko-KR")}건 (${((zeroC / nTotal) * 100).toFixed(1)}%)`,
+          sub: "1회 이상 미적중",
+        },
+        {
+          x: x1,
+          y: padT,
+          w: bw,
+          h: plotH,
+          title: `${formatWon(expectedVals[TOTAL_ROUNDS])}`,
+          detail: `${winAllC.toLocaleString("ko-KR")}건 (${((winAllC / nTotal) * 100).toFixed(1)}%)`,
+          sub: "12회 연속 적중",
+        }
+      );
+
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "500 11px Pretendard, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("0콩 (소진)", x0 + bw / 2, h - 7);
+      ctx.fillText("12연승", x1 + bw / 2, h - 7);
+      return;
+    }
+
+    // 0 < ratio < 1: 각 결과를 가장 가까운 k(0..12) 구간에 매핑
+    for (let i = 0; i < nTotal; i++) {
+      const v = resultsSlice[i];
+      let bestK = 0;
+      let bestDiff = Math.abs(v - expectedVals[0]);
+      for (let k = 1; k < binCount; k++) {
+        const diff = Math.abs(v - expectedVals[k]);
+        if (diff < bestDiff) {
+          bestDiff = diff;
+          bestK = k;
+        }
+      }
+      bins[bestK]++;
+    }
+
+    const muK = TOTAL_ROUNDS * (1 / 3);
+    const sigmaK = Math.sqrt(TOTAL_ROUNDS * (1 / 3) * (2 / 3));
+    const peakExpected = (1 / (sigmaK * Math.sqrt(2 * Math.PI))) * nTotal;
+    const yScaleMax = Math.ceil(Math.max(1, ...bins, peakExpected) * 1.06);
+    drawYGrid(yScaleMax);
+
+    const barGap = 8;
     const barW = plotW / binCount - barGap;
 
-    for (let i = 0; i < binCount; i++) {
-      const bh = (bins[i] / maxBin) * plotH;
-      const x = padL + i * (barW + barGap) + barGap / 2;
+    for (let k = 0; k < binCount; k++) {
+      const val = expectedVals[k];
+      const bh = (bins[k] / yScaleMax) * plotH;
+      const x = padL + k * (barW + barGap) + barGap / 2;
       const y = padT + plotH - bh;
-      const binStart = i * binSize;
-      const binEnd = (i + 1) * binSize;
-      const isHover = i === hoverIdx;
+      const isHover = k === hoverIdx;
 
-      if (binStart >= 60000) {
+      if (val >= 60000) {
         ctx.fillStyle = isHover ? "#4ade80" : "rgba(34, 197, 94, 0.78)";
-      } else if (i === 0) {
+      } else if (val === 0) {
         ctx.fillStyle = isHover ? "#f87171" : "rgba(239, 68, 68, 0.78)";
       } else {
         ctx.fillStyle = isHover ? "#7dd3fc" : "rgba(56, 189, 248, 0.74)";
       }
-      drawTopRoundedBar(ctx, x, y, barW, bh, 3);
+      drawTopRoundedBar(ctx, x, y, barW, bh, 4);
 
       if (isHover) {
         ctx.strokeStyle = "#f8fafc";
@@ -1283,46 +1380,54 @@
         ctx.strokeRect(x, y, barW, bh);
       }
 
-      const pct = ((bins[i] / nTotal) * 100).toFixed(1);
+      const pct = ((bins[k] / nTotal) * 100).toFixed(1);
       simBarsMeta.push({
         x,
         y: padT,
         w: barW,
         h: plotH,
-        title:
-          i === binCount - 1
-            ? `${formatWon(binStart)} 이상`
-            : `${formatWon(binStart)} ~ ${formatWon(binEnd)}`,
-        detail: `${bins[i].toLocaleString("ko-KR")}건 (${pct}%)`,
-        sub: binStart >= 60000 ? "기준(6만콩) 이상" : "기준(6만콩) 미만",
+        title: `${formatWon(val)}`,
+        detail: `${bins[k].toLocaleString("ko-KR")}건 (${pct}%)`,
+        sub: `12회 중 ${k}회 적중`,
       });
     }
 
-    // 가로축 눈금 라벨 (6등분)
+    // 이론적 로그정규 분포 곡선 (k = 0..12 기준)
+    ctx.strokeStyle = "rgba(248, 250, 252, 0.88)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let px = 0; px <= 120; px++) {
+      const kCont = (px / 120) * TOTAL_ROUNDS;
+      const pdf =
+        (1 / (sigmaK * Math.sqrt(2 * Math.PI))) *
+        Math.exp(-0.5 * Math.pow((kCont - muK) / sigmaK, 2));
+      const expectedCount = pdf * nTotal;
+      const x = padL + (kCont + 0.5) * (barW + barGap);
+      const y = padT + plotH - (expectedCount / yScaleMax) * plotH;
+      if (px === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    // 가로축 눈금 라벨 (k = 0, 2, 4, 6, 8, 10, 12 실제 금액)
     ctx.fillStyle = "#94a3b8";
     ctx.font = "500 10.5px Pretendard, sans-serif";
     ctx.textAlign = "center";
-    for (let t = 0; t <= 5; t++) {
-      const ratio = t / 5;
-      const tx = padL + ratio * plotW;
-      ctx.fillText(formatShortBean(maxVal * ratio), tx, h - 7);
-    }
+    [0, 2, 4, 6, 8, 10, 12].forEach((k) => {
+      const cx = padL + (k + 0.5) * (barW + barGap);
+      ctx.fillText(formatShortBean(expectedVals[k]), cx, h - 7);
+    });
 
-    // 평균선 (하늘색 점선)
-    if (avgVal <= maxVal) {
-      const avgX = padL + (avgVal / maxVal) * plotW;
-      ctx.strokeStyle = "#38bdf8";
-      ctx.lineWidth = 1.6;
-      ctx.setLineDash([3, 3]);
-      ctx.beginPath();
-      ctx.moveTo(avgX, padT - 2);
-      ctx.lineTo(avgX, padT + plotH);
-      ctx.stroke();
-      ctx.setLineDash([]);
+    // 60,000콩 기준선 위치 (로그 보간)
+    let kBase = 0;
+    for (let k = 0; k < binCount - 1; k++) {
+      if (expectedVals[k] <= 60000 && expectedVals[k + 1] >= 60000) {
+        const span = Math.max(1, expectedVals[k + 1] - expectedVals[k]);
+        kBase = k + (60000 - expectedVals[k]) / span;
+        break;
+      }
     }
-
-    // 60,000콩 기준선
-    const baseX = padL + (60000 / maxVal) * plotW;
+    const baseX = padL + (kBase + 0.5) * (barW + barGap);
     ctx.strokeStyle = "#eab308";
     ctx.lineWidth = 1.8;
     ctx.setLineDash([5, 4]);

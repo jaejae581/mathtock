@@ -1384,7 +1384,8 @@ input:focus-visible {
 
 /* ==================== 5. 조작 실험 (시뮬레이션) ==================== */
 #screen-sim.active {
-  justify-content: center;
+  justify-content: flex-start;
+  padding: 6px 0 32px;
 }
 
 .sim-board {
@@ -1452,16 +1453,16 @@ input:focus-visible {
 
 .sim-wide-chart {
   flex-shrink: 0;
-  padding: 10px 14px;
+  padding: 14px 18px 18px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 12px;
 }
 
 .sim-chart-wrap {
   position: relative;
   width: 100%;
-  height: clamp(160px, 23vh, 210px);
+  height: clamp(320px, 46vh, 440px);
 }
 
 #sim-canvas {
