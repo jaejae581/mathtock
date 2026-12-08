@@ -1334,36 +1334,40 @@
       return;
     }
 
-    // 0 < ratio < 1: 실제 콩 액수 범위(선형 금액 축, 20개 구간)
-    const sorted = new Float64Array(resultsSlice).sort();
-    const p96 = sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * 0.96))];
-    const maxVal = Math.max(100000, Math.ceil((p96 * 1.08) / 20000) * 20000);
-    const linBinCount = 20;
-    const linBins = new Array(linBinCount).fill(0);
-    const binSize = maxVal / linBinCount;
-
+    // 0 < ratio < 1: 각 결과를 가장 가까운 k(0..12) 구간에 매핑 (빈 구간 없는 13개 종 모양 분포)
     for (let i = 0; i < nTotal; i++) {
-      const idx = Math.min(linBinCount - 1, Math.floor(resultsSlice[i] / binSize));
-      linBins[idx]++;
+      const v = resultsSlice[i];
+      let bestK = 0;
+      let bestDiff = Math.abs(v - expectedVals[0]);
+      for (let k = 1; k < binCount; k++) {
+        const diff = Math.abs(v - expectedVals[k]);
+        if (diff < bestDiff) {
+          bestDiff = diff;
+          bestK = k;
+        }
+      }
+      bins[bestK]++;
     }
 
-    const yScaleMax = Math.ceil(Math.max(1, ...linBins) * 1.08);
+    const muK = TOTAL_ROUNDS * (1 / 3);
+    const sigmaK = Math.sqrt(TOTAL_ROUNDS * (1 / 3) * (2 / 3));
+    const peakExpected = (1 / (sigmaK * Math.sqrt(2 * Math.PI))) * nTotal;
+    const yScaleMax = Math.ceil(Math.max(1, ...bins, peakExpected) * 1.06);
     drawYGrid(yScaleMax);
 
-    const barGap = 5;
-    const barW = plotW / linBinCount - barGap;
+    const barGap = 8;
+    const barW = plotW / binCount - barGap;
 
-    for (let i = 0; i < linBinCount; i++) {
-      const bh = (linBins[i] / yScaleMax) * plotH;
-      const x = padL + i * (barW + barGap) + barGap / 2;
+    for (let k = 0; k < binCount; k++) {
+      const val = expectedVals[k];
+      const bh = (bins[k] / yScaleMax) * plotH;
+      const x = padL + k * (barW + barGap) + barGap / 2;
       const y = padT + plotH - bh;
-      const binStart = i * binSize;
-      const binEnd = (i + 1) * binSize;
-      const isHover = i === hoverIdx;
+      const isHover = k === hoverIdx;
 
-      if (binStart >= 60000) {
+      if (val >= 60000) {
         ctx.fillStyle = isHover ? "#4ade80" : "rgba(34, 197, 94, 0.78)";
-      } else if (i === 0) {
+      } else if (val === 0) {
         ctx.fillStyle = isHover ? "#f87171" : "rgba(239, 68, 68, 0.78)";
       } else {
         ctx.fillStyle = isHover ? "#7dd3fc" : "rgba(56, 189, 248, 0.74)";
@@ -1376,46 +1380,54 @@
         ctx.strokeRect(x, y, barW, bh);
       }
 
-      const pct = ((linBins[i] / nTotal) * 100).toFixed(1);
+      const pct = ((bins[k] / nTotal) * 100).toFixed(1);
       simBarsMeta.push({
         x,
         y: padT,
         w: barW,
         h: plotH,
-        title:
-          i === linBinCount - 1
-            ? `${formatWon(binStart)} 이상`
-            : `${formatWon(binStart)} ~ ${formatWon(binEnd)}`,
-        detail: `${linBins[i].toLocaleString("ko-KR")}건 (${pct}%)`,
-        sub: binStart >= 60000 ? "기준(6만콩) 이상" : "기준(6만콩) 미만",
+        title: `${formatWon(val)}`,
+        detail: `${bins[k].toLocaleString("ko-KR")}건 (${pct}%)`,
+        sub: `12회 중 ${k}회 적중`,
       });
     }
 
-    // 가로축 눈금 라벨 (6등분: 0%, 20%, 40%, 60%, 80%, 100%)
+    // 이론적 분포 곡선 (k = 0..12 기준)
+    ctx.strokeStyle = "rgba(248, 250, 252, 0.88)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let px = 0; px <= 120; px++) {
+      const kCont = (px / 120) * TOTAL_ROUNDS;
+      const pdf =
+        (1 / (sigmaK * Math.sqrt(2 * Math.PI))) *
+        Math.exp(-0.5 * Math.pow((kCont - muK) / sigmaK, 2));
+      const expectedCount = pdf * nTotal;
+      const x = padL + (kCont + 0.5) * (barW + barGap);
+      const y = padT + plotH - (expectedCount / yScaleMax) * plotH;
+      if (px === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    // 가로축 눈금 라벨 (k = 0, 2, 4, 6, 8, 10, 12 실제 금액)
     ctx.fillStyle = "#94a3b8";
     ctx.font = "500 10.5px Pretendard, sans-serif";
     ctx.textAlign = "center";
-    for (let t = 0; t <= 5; t++) {
-      const ratioT = t / 5;
-      const tx = padL + ratioT * plotW;
-      ctx.fillText(formatShortBean(maxVal * ratioT), tx, h - 7);
-    }
+    [0, 2, 4, 6, 8, 10, 12].forEach((k) => {
+      const cx = padL + (k + 0.5) * (barW + barGap);
+      ctx.fillText(formatShortBean(expectedVals[k]), cx, h - 7);
+    });
 
-    // 평균선 (하늘색 점선)
-    if (avgVal <= maxVal) {
-      const avgX = padL + (avgVal / maxVal) * plotW;
-      ctx.strokeStyle = "#38bdf8";
-      ctx.lineWidth = 1.6;
-      ctx.setLineDash([3, 3]);
-      ctx.beginPath();
-      ctx.moveTo(avgX, padT - 2);
-      ctx.lineTo(avgX, padT + plotH);
-      ctx.stroke();
-      ctx.setLineDash([]);
+    // 60,000콩 기준선 위치
+    let kBase = 0;
+    for (let k = 0; k < binCount - 1; k++) {
+      if (expectedVals[k] <= 60000 && expectedVals[k + 1] >= 60000) {
+        const span = Math.max(1, expectedVals[k + 1] - expectedVals[k]);
+        kBase = k + (60000 - expectedVals[k]) / span;
+        break;
+      }
     }
-
-    // 60,000콩 기준선
-    const baseX = padL + (60000 / maxVal) * plotW;
+    const baseX = padL + (kBase + 0.5) * (barW + barGap);
     ctx.strokeStyle = "#eab308";
     ctx.lineWidth = 1.8;
     ctx.setLineDash([5, 4]);
