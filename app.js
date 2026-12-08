@@ -26,6 +26,7 @@
     exp1Mode: document.getElementById("screen-exp1-mode"),
     game: document.getElementById("screen-game"),
     result: document.getElementById("screen-result"),
+    sim: document.getElementById("screen-sim"),
   };
 
   const btnHomeNav = document.getElementById("btn-home-nav");
@@ -816,4 +817,348 @@
       })
       .join("");
   }
+
+  // ==================== 조작 실험 (시뮬레이션) ====================
+  const simState = {
+    experiment: "exp1",
+    faces: [1, 2],
+    value: 2500, // exp1: 콩 수량, exp2: 퍼센트(%)
+    count: 100,
+    rafId: null,
+  };
+
+  const simTitleEl = document.getElementById("sim-title");
+  const simRulePill = document.getElementById("sim-rule-pill");
+  const simFaceBtns = document.querySelectorAll(".sim-face-btn");
+  const simAmountTitle = document.getElementById("sim-amount-title");
+  const simAmountDisplay = document.getElementById("sim-amount-display");
+  const simSlider = document.getElementById("sim-slider");
+  const simNumber = document.getElementById("sim-number");
+  const simUnitLabel = document.getElementById("sim-unit-label");
+  const simQuickRow = document.getElementById("sim-quick-row");
+  const simCountBtns = document.querySelectorAll(".sim-count-btn");
+  const btnRunSim = document.getElementById("btn-run-sim");
+  const simStatAvg = document.getElementById("sim-stat-avg");
+  const simStatMed = document.getElementById("sim-stat-med");
+  const simStatAbove = document.getElementById("sim-stat-above");
+  const simStatExtraLabel = document.getElementById("sim-stat-extra-label");
+  const simStatExtra = document.getElementById("sim-stat-extra");
+  const simProgressLabel = document.getElementById("sim-progress-label");
+  const simListCount = document.getElementById("sim-list-count");
+  const simResultsGrid = document.getElementById("sim-results-grid");
+  const simCanvas = document.getElementById("sim-canvas");
+
+  document.getElementById("btn-sim-exp1").addEventListener("click", () => {
+    enterTabletFullscreen();
+    openSimulation("exp1");
+  });
+
+  document.getElementById("btn-sim-exp2").addEventListener("click", () => {
+    enterTabletFullscreen();
+    openSimulation("exp2");
+  });
+
+  function openSimulation(experiment) {
+    if (simState.rafId) {
+      cancelAnimationFrame(simState.rafId);
+      simState.rafId = null;
+    }
+    simState.experiment = experiment;
+    simState.faces = [1, 2];
+    simState.value = experiment === "exp1" ? 2500 : 6.7;
+
+    if (experiment === "exp1") {
+      simTitleEl.textContent = "실험 1 시뮬레이션";
+      simRulePill.textContent = "라운드당 5,000콩 · 이월 불가";
+      simAmountTitle.textContent = "2. 회당 투입 콩 고정";
+      simSlider.min = "0";
+      simSlider.max = "5000";
+      simSlider.step = "500";
+      simNumber.min = "0";
+      simNumber.max = "5000";
+      simNumber.step = "100";
+      simUnitLabel.textContent = "콩";
+      simStatExtraLabel.textContent = "최고 / 최저";
+    } else {
+      simTitleEl.textContent = "실험 2 시뮬레이션";
+      simRulePill.textContent = "60,000콩 스타트 · 복리";
+      simAmountTitle.textContent = "2. 회당 투입 비율 고정";
+      simSlider.min = "0";
+      simSlider.max = "100";
+      simSlider.step = "0.5";
+      simNumber.min = "0";
+      simNumber.max = "100";
+      simNumber.step = "0.1";
+      simUnitLabel.textContent = "%";
+      simStatExtraLabel.textContent = "콩 소진 (0콩)";
+    }
+
+    renderSimQuickButtons();
+    syncSimValue(simState.value);
+    updateSimFacesUI();
+    resetSimResultsUI();
+    showScreen("sim");
+  }
+
+  function renderSimQuickButtons() {
+    simQuickRow.innerHTML = "";
+    const isExp1 = simState.experiment === "exp1";
+    simQuickRow.className = `quick-bet-row ${isExp1 ? "cols-4" : "cols-3"}`;
+    const presets = isExp1
+      ? [
+          { label: "0", val: 0 },
+          { label: "1,000", val: 1000 },
+          { label: "2,500", val: 2500 },
+          { label: "5,000", val: 5000 },
+        ]
+      : [
+          { label: "6.7% (켈리)", val: 6.7 },
+          { label: "10%", val: 10 },
+          { label: "25%", val: 25 },
+          { label: "50%", val: 50 },
+          { label: "75%", val: 75 },
+          { label: "100%", val: 100, danger: true },
+        ];
+
+    presets.forEach((p) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `quick-bet-btn${p.danger ? " danger" : ""}`;
+      btn.dataset.val = String(p.val);
+      btn.textContent = p.label;
+      btn.addEventListener("click", () => syncSimValue(p.val));
+      simQuickRow.appendChild(btn);
+    });
+  }
+
+  function syncSimValue(raw) {
+    const maxVal = simState.experiment === "exp1" ? 5000 : 100;
+    let v = Number.isFinite(raw) ? raw : 0;
+    v = Math.max(0, Math.min(maxVal, v));
+    if (simState.experiment === "exp1") {
+      v = Math.round(v);
+      simAmountDisplay.textContent = formatWon(v);
+    } else {
+      v = Math.round(v * 10) / 10;
+      simAmountDisplay.textContent = `${v}%`;
+    }
+    simState.value = v;
+    simSlider.value = String(v);
+    simNumber.value = String(v);
+    simQuickRow.querySelectorAll(".quick-bet-btn").forEach((btn) => {
+      btn.classList.toggle("active", Math.abs(Number(btn.dataset.val) - v) < 0.05);
+    });
+  }
+
+  function updateSimFacesUI() {
+    simFaceBtns.forEach((btn) => {
+      const face = Number(btn.dataset.face);
+      btn.classList.toggle("selected", simState.faces.includes(face));
+    });
+    btnRunSim.disabled = simState.faces.length !== 2;
+  }
+
+  simFaceBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const face = Number(btn.dataset.face);
+      const idx = simState.faces.indexOf(face);
+      if (idx >= 0) {
+        simState.faces.splice(idx, 1);
+      } else {
+        if (simState.faces.length >= 2) simState.faces.shift();
+        simState.faces.push(face);
+      }
+      updateSimFacesUI();
+    });
+  });
+
+  simSlider.addEventListener("input", () => syncSimValue(Number(simSlider.value)));
+  simNumber.addEventListener("input", () => syncSimValue(Number(simNumber.value)));
+
+  simCountBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      simState.count = Number(btn.dataset.count);
+      simCountBtns.forEach((b) => b.classList.toggle("active", b === btn));
+    });
+  });
+
+  function resetSimResultsUI() {
+    simStatAvg.textContent = "-";
+    simStatMed.textContent = "-";
+    simStatAbove.textContent = "-";
+    simStatExtra.textContent = "-";
+    simProgressLabel.textContent = "대기";
+    simListCount.textContent = "0건";
+    simResultsGrid.innerHTML = "";
+    if (simCanvas) {
+      const ctx = simCanvas.getContext("2d");
+      ctx.clearRect(0, 0, simCanvas.width, simCanvas.height);
+    }
+  }
+
+  function runSingleTrial() {
+    const f1 = simState.faces[0];
+    const f2 = simState.faces[1];
+    if (simState.experiment === "exp1") {
+      let bal = 0;
+      const bet = simState.value;
+      for (let r = 0; r < TOTAL_ROUNDS; r++) {
+        const roll = 1 + Math.floor(Math.random() * 6);
+        if (roll === f1 || roll === f2) {
+          bal += EXP1_ROUND_ALLOWANCE + bet * WIN_MULTIPLIER;
+        } else {
+          bal += EXP1_ROUND_ALLOWANCE - bet;
+        }
+      }
+      return Math.round(bal);
+    } else {
+      let bal = EXP2_START_BALANCE;
+      const ratio = simState.value / 100;
+      for (let r = 0; r < TOTAL_ROUNDS; r++) {
+        if (bal <= 0) return 0;
+        const bet = Math.round(bal * ratio);
+        const roll = 1 + Math.floor(Math.random() * 6);
+        if (roll === f1 || roll === f2) {
+          bal += bet * WIN_MULTIPLIER;
+        } else {
+          bal -= bet;
+        }
+      }
+      return Math.max(0, Math.round(bal));
+    }
+  }
+
+  function drawSimHistogram(resultsSlice) {
+    if (!simCanvas || resultsSlice.length === 0) return;
+    const ctx = simCanvas.getContext("2d");
+    const w = simCanvas.width;
+    const h = simCanvas.height;
+    ctx.clearRect(0, 0, w, h);
+
+    const maxVal = Math.max(100000, ...resultsSlice);
+    const binCount = 16;
+    const bins = new Array(binCount).fill(0);
+    const binSize = maxVal / binCount;
+
+    for (let i = 0; i < resultsSlice.length; i++) {
+      const idx = Math.min(binCount - 1, Math.floor(resultsSlice[i] / binSize));
+      bins[idx]++;
+    }
+
+    const maxBin = Math.max(1, ...bins);
+    const padL = 12;
+    const padR = 12;
+    const padT = 14;
+    const padB = 22;
+    const plotW = w - padL - padR;
+    const plotH = h - padT - padB;
+    const barGap = 4;
+    const barW = plotW / binCount - barGap;
+
+    for (let i = 0; i < binCount; i++) {
+      const bh = (bins[i] / maxBin) * plotH;
+      const x = padL + i * (barW + barGap);
+      const y = h - padB - bh;
+      const binStart = i * binSize;
+      ctx.fillStyle = binStart >= 60000 ? "rgba(34, 197, 94, 0.72)" : "rgba(56, 189, 248, 0.65)";
+      ctx.fillRect(x, y, barW, bh);
+    }
+
+    // 60,000콩 기준선
+    const baseX = padL + (60000 / maxVal) * plotW;
+    ctx.strokeStyle = "#eab308";
+    ctx.lineWidth = 2;
+    ctx.setLineDash([5, 4]);
+    ctx.beginPath();
+    ctx.moveTo(baseX, padT - 4);
+    ctx.lineTo(baseX, h - padB);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = "#eab308";
+    ctx.font = "600 11px Pretendard, sans-serif";
+    ctx.fillText("60,000콩", Math.min(w - 54, Math.max(padL, baseX - 22)), h - 6);
+  }
+
+  function updateSimStatsDisplay(slice) {
+    const n = slice.length;
+    if (n === 0) return;
+
+    let sum = 0;
+    let above = 0;
+    let zeroCount = 0;
+    let minV = slice[0];
+    let maxV = slice[0];
+
+    for (let i = 0; i < n; i++) {
+      const v = slice[i];
+      sum += v;
+      if (v > 60000) above++;
+      if (v === 0) zeroCount++;
+      if (v < minV) minV = v;
+      if (v > maxV) maxV = v;
+    }
+
+    const sorted = [...slice].sort((a, b) => a - b);
+    const mid = Math.floor(n / 2);
+    const med = n % 2 === 0 ? (sorted[mid - 1] + sorted[mid]) / 2 : sorted[mid];
+
+    simStatAvg.textContent = formatWon(sum / n);
+    simStatMed.textContent = formatWon(med);
+    simStatAbove.textContent = `${above} / ${n} (${((above / n) * 100).toFixed(1)}%)`;
+
+    if (simState.experiment === "exp1") {
+      simStatExtra.textContent = `${formatWon(maxV)} / ${formatWon(minV)}`;
+    } else {
+      simStatExtra.textContent = `${zeroCount}건 (${((zeroCount / n) * 100).toFixed(1)}%)`;
+    }
+  }
+
+  btnRunSim.addEventListener("click", () => {
+    if (simState.faces.length !== 2) return;
+    if (simState.rafId) {
+      cancelAnimationFrame(simState.rafId);
+      simState.rafId = null;
+    }
+
+    const total = simState.count;
+    const allResults = new Array(total);
+    for (let i = 0; i < total; i++) {
+      allResults[i] = runSingleTrial();
+    }
+
+    simResultsGrid.innerHTML = "";
+    let rendered = 0;
+    const batchSize = Math.max(5, Math.ceil(total / 22)); // 약 22프레임(~0.35초)에 걸쳐 부드럽게 출력
+
+    function step() {
+      const end = Math.min(total, rendered + batchSize);
+      const frag = document.createDocumentFragment();
+      for (let i = rendered; i < end; i++) {
+        const val = allResults[i];
+        const chip = document.createElement("div");
+        const cls = val === 0 ? "zero" : val > 60000 ? "above" : val < 60000 ? "below" : "";
+        chip.className = `sim-chip ${cls}`;
+        chip.innerHTML = `<span class="sim-chip-idx">#${i + 1}</span><span class="sim-chip-val">${formatWon(val)}</span>`;
+        frag.appendChild(chip);
+      }
+      simResultsGrid.appendChild(frag);
+      rendered = end;
+
+      const slice = allResults.slice(0, rendered);
+      updateSimStatsDisplay(slice);
+      drawSimHistogram(slice);
+      simProgressLabel.textContent = `${rendered} / ${total}`;
+      simListCount.textContent = `${rendered}건`;
+
+      if (rendered < total) {
+        simState.rafId = requestAnimationFrame(step);
+      } else {
+        simState.rafId = null;
+        simProgressLabel.textContent = "완료";
+      }
+    }
+
+    simState.rafId = requestAnimationFrame(step);
+  });
 })();

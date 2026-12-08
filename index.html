@@ -26,21 +26,31 @@
         </div>
 
         <div class="experiment-grid">
-          <div class="exp-card exp-1" id="btn-choose-exp1" role="button" tabindex="0">
-            <span class="exp-badge">실험 1</span>
-            <span class="exp-title">손실회피 게임</span>
-            <span class="exp-sub">유리 그니즈 &amp; 포터스 실험<br />라운드당 5,000콩 · 총 12라운드</span>
-            <button type="button" class="help-q-btn" data-help="exp1" aria-label="실험 1 설명">
-              ?
+          <div class="exp-slot">
+            <div class="exp-card exp-1" id="btn-choose-exp1" role="button" tabindex="0">
+              <span class="exp-badge">실험 1</span>
+              <span class="exp-title">손실회피 게임</span>
+              <span class="exp-sub">유리 그니즈 &amp; 포터스 실험<br />라운드당 5,000콩 · 총 12라운드</span>
+              <button type="button" class="help-q-btn" data-help="exp1" aria-label="실험 1 설명">
+                ?
+              </button>
+            </div>
+            <button type="button" class="sim-entry-btn" id="btn-sim-exp1">
+              조작 실험
             </button>
           </div>
 
-          <div class="exp-card exp-2" id="btn-choose-exp2" role="button" tabindex="0">
-            <span class="exp-badge">실험 2</span>
-            <span class="exp-title">자금 관리 · 켈리 기준</span>
-            <span class="exp-sub">올인 위험 및 복리 성장<br />60,000콩 스타트 · 총 12라운드</span>
-            <button type="button" class="help-q-btn" data-help="exp2" aria-label="실험 2 설명">
-              ?
+          <div class="exp-slot">
+            <div class="exp-card exp-2" id="btn-choose-exp2" role="button" tabindex="0">
+              <span class="exp-badge">실험 2</span>
+              <span class="exp-title">자금 관리 · 켈리 기준</span>
+              <span class="exp-sub">올인 위험 및 복리 성장<br />60,000콩 스타트 · 총 12라운드</span>
+              <button type="button" class="help-q-btn" data-help="exp2" aria-label="실험 2 설명">
+                ?
+              </button>
+            </div>
+            <button type="button" class="sim-entry-btn" id="btn-sim-exp2">
+              조작 실험
             </button>
           </div>
         </div>
@@ -248,6 +258,108 @@
         <div class="result-actions">
           <button type="button" class="primary-btn" id="btn-play-again">다시 하기</button>
           <button type="button" class="secondary-btn" id="btn-back-home">홈으로 이동</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. 조작 실험 (시뮬레이션) 화면 -->
+    <section id="screen-sim" class="screen">
+      <div class="sim-board">
+        <div class="round-banner">
+          <div class="round-banner-main">
+            <span class="hud-label">조작 실험</span>
+            <strong class="hud-value" id="sim-title">실험 1 시뮬레이션</strong>
+          </div>
+          <span class="round-mode-pill" id="sim-rule-pill">라운드당 5,000콩 · 이월 불가</span>
+        </div>
+
+        <div class="sim-columns">
+          <!-- 왼쪽: 조건 설정 -->
+          <div class="sim-left">
+            <div class="panel-card sim-panel">
+              <div class="control-title-row">
+                <h3>1. 주사위 눈금 2개 선택</h3>
+              </div>
+              <div class="face-picker sim-face-picker" id="sim-face-picker">
+                <button type="button" class="face-btn sim-face-btn" data-face="1">1</button>
+                <button type="button" class="face-btn sim-face-btn" data-face="2">2</button>
+                <button type="button" class="face-btn sim-face-btn" data-face="3">3</button>
+                <button type="button" class="face-btn sim-face-btn" data-face="4">4</button>
+                <button type="button" class="face-btn sim-face-btn" data-face="5">5</button>
+                <button type="button" class="face-btn sim-face-btn" data-face="6">6</button>
+              </div>
+            </div>
+
+            <div class="panel-card sim-panel">
+              <div class="control-title-row">
+                <h3 id="sim-amount-title">2. 회당 투입 콩 고정</h3>
+                <span class="bet-amount-display" id="sim-amount-display">2,500콩</span>
+              </div>
+
+              <div class="bet-slider-row">
+                <input type="range" id="sim-slider" min="0" max="5000" step="500" value="2500" />
+                <div class="bet-input-wrap">
+                  <input type="number" id="sim-number" min="0" max="5000" step="100" value="2500" />
+                  <span id="sim-unit-label">콩</span>
+                </div>
+              </div>
+
+              <div class="quick-bet-row" id="sim-quick-row"></div>
+            </div>
+
+            <div class="panel-card sim-panel">
+              <div class="control-title-row">
+                <h3>3. 반복 횟수 선택</h3>
+              </div>
+              <div class="quick-bet-row cols-3" id="sim-count-row">
+                <button type="button" class="quick-bet-btn sim-count-btn active" data-count="100">100회</button>
+                <button type="button" class="quick-bet-btn sim-count-btn" data-count="500">500회</button>
+                <button type="button" class="quick-bet-btn sim-count-btn" data-count="1000">1,000회</button>
+              </div>
+            </div>
+
+            <button type="button" class="roll-btn sim-run-btn" id="btn-run-sim">
+              시뮬레이션 실행
+            </button>
+          </div>
+
+          <!-- 오른쪽: 평균, 분포, 전체 결과 목록 -->
+          <div class="sim-right">
+            <div class="sim-stats-grid">
+              <div class="hud-card hud-balance">
+                <span class="hud-label">전체 평균</span>
+                <strong class="hud-value" id="sim-stat-avg">-</strong>
+              </div>
+              <div class="hud-card">
+                <span class="hud-label">중앙값</span>
+                <strong class="hud-value" id="sim-stat-med">-</strong>
+              </div>
+              <div class="hud-card">
+                <span class="hud-label">60,000콩 초과</span>
+                <strong class="hud-value" id="sim-stat-above">-</strong>
+              </div>
+              <div class="hud-card">
+                <span class="hud-label" id="sim-stat-extra-label">최고 / 최저</span>
+                <strong class="hud-value sim-small-val" id="sim-stat-extra">-</strong>
+              </div>
+            </div>
+
+            <div class="panel-card sim-canvas-card">
+              <div class="live-history-head">
+                <h3>최종 콩 분포</h3>
+                <span class="live-history-count" id="sim-progress-label">대기</span>
+              </div>
+              <canvas id="sim-canvas" width="600" height="140"></canvas>
+            </div>
+
+            <div class="live-history-card sim-list-card">
+              <div class="live-history-head">
+                <h3>전체 결과 목록</h3>
+                <span class="live-history-count" id="sim-list-count">0건</span>
+              </div>
+              <div class="sim-results-scroll" id="sim-results-grid"></div>
+            </div>
+          </div>
         </div>
       </div>
     </section>

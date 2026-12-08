@@ -208,6 +208,30 @@ input:focus-visible {
   justify-content: center;
 }
 
+.exp-slot {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sim-entry-btn {
+  width: 100%;
+  padding: 11px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background-color: var(--bg-surface);
+  color: var(--text-main);
+  font-size: 0.94rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.sim-entry-btn:hover {
+  background-color: var(--bg-card-hover);
+  border-color: var(--accent);
+}
+
 .exp-card {
   position: relative;
   width: 100%;
@@ -1288,12 +1312,62 @@ input:focus-visible {
   background-color: var(--bg-main);
   border: 1px solid rgba(56, 189, 248, 0.28);
   border-radius: 10px;
-  padding: 14px 16px;
+  padding: 16px 18px;
   margin: 12px 0;
-  font-family: "Cambria Math", "Times New Roman", serif;
-  font-size: 1.02rem;
+  font-family: "Cambria Math", "Times New Roman", "Pretendard", serif;
+  font-size: 1.04rem;
+  line-height: 1.9;
   color: #f8fafc;
   overflow-x: auto;
+}
+
+.math-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0;
+}
+
+.math-line.center {
+  justify-content: center;
+  font-size: 1.16rem;
+  padding: 6px 0;
+}
+
+.frac {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  vertical-align: middle;
+  margin: 0 2px;
+  line-height: 1.25;
+}
+
+.frac-num {
+  padding: 0 5px 2px;
+  border-bottom: 1.5px solid #e2e8f0;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.frac-den {
+  padding: 2px 5px 0;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.frac .frac {
+  font-size: 0.84em;
+}
+
+.frac .frac .frac-num {
+  border-bottom-width: 1px;
+  padding: 0 3px 1px;
+}
+
+.frac .frac .frac-den {
+  padding: 1px 3px 0;
 }
 
 .callout-box {
@@ -1304,9 +1378,140 @@ input:focus-visible {
   margin: 14px 0;
 }
 
+/* ==================== 5. 조작 실험 (시뮬레이션) ==================== */
+#screen-sim.active {
+  justify-content: center;
+}
+
+.sim-board {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+.sim-columns {
+  display: grid;
+  grid-template-columns: 0.92fr 1.08fr;
+  gap: 14px;
+  align-items: stretch;
+}
+
+.sim-left,
+.sim-right {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.sim-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sim-face-picker .face-btn {
+  padding: 12px 6px;
+  font-size: 1.25rem;
+}
+
+.sim-run-btn {
+  flex: 0 0 auto;
+}
+
+.sim-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.sim-small-val {
+  font-size: 1rem;
+}
+
+.sim-canvas-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+#sim-canvas {
+  width: 100%;
+  height: 140px;
+  display: block;
+  background-color: var(--bg-main);
+  border-radius: 10px;
+}
+
+.sim-list-card {
+  min-height: 180px;
+}
+
+.sim-results-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  align-content: start;
+  padding-right: 4px;
+}
+
+.sim-chip {
+  background-color: var(--bg-main);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 5px 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.sim-chip-idx {
+  color: var(--text-muted);
+  font-size: 0.72rem;
+}
+
+.sim-chip-val {
+  font-weight: 700;
+}
+
+.sim-chip.above {
+  border-color: rgba(34, 197, 94, 0.35);
+}
+
+.sim-chip.above .sim-chip-val {
+  color: var(--win);
+}
+
+.sim-chip.below .sim-chip-val {
+  color: var(--lose);
+}
+
+.sim-chip.zero {
+  border-color: rgba(239, 68, 68, 0.55);
+  background-color: rgba(239, 68, 68, 0.08);
+}
+
+.sim-chip.zero .sim-chip-val {
+  color: #fca5a5;
+}
+
 @media (max-width: 900px) {
-  .game-columns {
+  .game-columns,
+  .sim-columns {
     grid-template-columns: 1fr;
+  }
+
+  .sim-results-scroll {
+    grid-template-columns: repeat(3, 1fr);
+    max-height: 220px;
   }
 
   .live-history-card {

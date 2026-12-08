@@ -1,3 +1,7 @@
+(function () {
+  const frac = (n, d) =>
+    `<span class="frac"><span class="frac-num">${n}</span><span class="frac-den">${d}</span></span>`;
+
 window.EXPLANATIONS = {
   exp1: {
     badge: "실험 1 · 유리 그니즈 & 포터스 (1997)",
@@ -61,7 +65,13 @@ window.EXPLANATIONS = {
         당첨 확률 p = 2/6 = 1/3, 실패 확률 q = 2/3, 순배당 b = 2.5일 때, 매 라운드 베팅액 B(0 ≤ B ≤ 5,000원)에 대한 기대 순수익은 다음과 같습니다.
       </p>
       <div class="formula-box">
-        E[ΔW] = (1/3) × (+2.5B) + (2/3) × (-B) = (+2.5 - 2)/3 × B = +(1/6)B ≈ +16.67% × B
+        <div class="math-line">
+          <span>E[ΔW] =</span>
+          ${frac(1, 3)}<span>× (+2.5B) +</span>
+          ${frac(2, 3)}<span>× (-B) =</span>
+          ${frac("2.5 - 2", 3)}<span>B = +</span>
+          ${frac(1, 6)}<span>B ≈ +16.67% × B</span>
+        </div>
       </div>
       <p>
         실험 1은 <strong>누적 이월이 불가능</strong>하므로 각 라운드가 독립적인 단일 기댓값 게임입니다.
@@ -74,7 +84,11 @@ window.EXPLANATIONS = {
         카너먼과 트버스키(Kahneman &amp; Tversky)의 가치함수 v(x)는 이익보다 손실에 약 <strong>λ ≈ 2.25배</strong> 더 큰 가중치를 둡니다.
       </p>
       <div class="formula-box">
-        단일 라운드 심리적 효용 ≈ (1/3) × (2.5B) - (2/3) × (2.25 × B) = (0.833 - 1.500)B = -0.667B &lt; 0
+        <div class="math-line">
+          <span>단일 라운드 심리적 효용 ≈</span>
+          ${frac(1, 3)}<span>× (2.5B) −</span>
+          ${frac(2, 3)}<span>× (2.25B) = (0.833 − 1.500)B = −0.667B &lt; 0</span>
+        </div>
       </div>
       <p>
         기댓값은 +16.7%이지만, 매 라운드 따로 평가하면 심리적 효용이 <strong>음(-)의 값</strong>이 되어 베팅을 주저하게 됩니다.
@@ -163,19 +177,31 @@ window.EXPLANATIONS = {
         반복 시행에서 1회당 <strong>기대 로그 성장률(기하평균 성장률)</strong> G(f)를 최대화하는 최적 비율 f<sup>*</sup>는 미분으로 구할 수 있습니다.
       </p>
       <div class="formula-box">
-        <strong>[1단계] 기대 로그 성장률 함수</strong><br />
-        G(f) = p · ln(1 + bf) + q · ln(1 - f)<br /><br />
-        <strong>[2단계] f에 대해 미분하여 최댓값 조건(기울기 = 0) 찾기</strong><br />
-        dG/df = bp / (1 + bf) - q / (1 - f) = 0<br />
-        bp(1 - f) = q(1 + bf)<br />
-        bp - bpf = q + bqf<br />
-        bp - q = b(p + q)f<br /><br />
-        <strong>[3단계] p + q = 1 을 대입하여 일반식 정리</strong><br />
-        <strong>f<sup>*</sup> = (bp - q) / b</strong><br /><br />
-        <strong>[4단계] 본 게임의 상수 대입 (p = 1/3, q = 2/3, b = 2.5)</strong><br />
-        분자: bp - q = (2.5 × 1/3) - 2/3 = (2.5 - 2)/3 = 0.5/3 = 1/6<br />
-        분모: b = 2.5 = 5/2<br />
-        f<sup>*</sup> = (1/6) ÷ (5/2) = (1/6) × (2/5) = 2/30 = <strong>1/15 ≈ 6.67%</strong>
+        <strong>[1단계] 기대 로그 성장률 함수</strong>
+        <div class="math-line">
+          <span>G(f) = p · ln(1 + bf) + q · ln(1 − f)</span>
+        </div>
+        <strong>[2단계] f에 대해 미분하여 최댓값 조건(기울기 = 0) 찾기</strong>
+        <div class="math-line">
+          ${frac("dG", "df")}<span>=</span>
+          ${frac("bp", "1 + bf")}<span>−</span>
+          ${frac("q", "1 − f")}<span>= 0</span>
+        </div>
+        <div class="math-line">
+          <span>bp(1 − f) = q(1 + bf) &nbsp;⇒&nbsp; bp − q = b(p + q)f</span>
+        </div>
+        <strong>[3단계] p + q = 1 대입 및 본 게임 상수 적용 (p = ${frac(1, 3)}, q = ${frac(2, 3)}, b = 2.5)</strong>
+        <div class="math-line center">
+          <strong>f<sup>*</sup> =</strong>
+          ${frac("bp − q", "b")}
+          <span>=</span>
+          ${frac(`2.5 × ${frac(1, 3)} − ${frac(2, 3)}`, "2.5")}
+          <span>=</span>
+          ${frac(frac(1, 6), "2.5")}
+          <span>=</span>
+          ${frac(1, 15)}
+          <strong>≈ 6.67%</strong>
+        </div>
       </div>
 
       <h3>3. 과베팅(Over-betting)과 올인의 수학적 함정</h3>
@@ -186,7 +212,7 @@ window.EXPLANATIONS = {
         • f = 6.67% (Full Kelly): G(f<sup>*</sup>) ≈ +0.00558 (양의 복리 성장, 파산 확률 0%)<br />
         • f ≈ 13.3% (2 × Kelly): G(f) ≈ 0 (제로 성장 경계선)<br />
         • f = 50% (과베팅): G(0.5) = (1/3)ln(2.25) + (2/3)ln(0.5) ≈ <strong>-0.192 &lt; 0</strong><br />
-        • f = 100% (올인): 12라운드 생존 확률 = (1/3)<sup>12</sup> ≈ <strong>0.000188%</strong> (99.9998% 파산)
+        • f = 100% (올인): 12라운드 생존 확률 = (${frac(1, 3)})<sup>12</sup> ≈ <strong>0.000188%</strong> (99.9998% 파산)
       </div>
       <p>
         즉, <strong>베팅 비율이 켈리 기준의 2배(약 13.3%)를 넘어가면</strong> 기댓값이 플러스(+16.7%)인 게임임에도 불구하고
@@ -202,3 +228,4 @@ window.EXPLANATIONS = {
     `
   }
 };
+})();
