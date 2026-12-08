@@ -28,8 +28,9 @@
     result: document.getElementById("screen-result"),
   };
 
+  const topbar = document.getElementById("topbar");
   const btnHomeNav = document.getElementById("btn-home-nav");
-  const btnSoundToggle = document.getElementById("btn-sound-toggle");
+  const homeFloatingDice = document.getElementById("home-floating-dice");
 
   // 모달 요소
   const helpModal = document.getElementById("help-modal");
@@ -82,11 +83,39 @@
     Object.values(screens).forEach((s) => s.classList.remove("active"));
     screens[name].classList.add("active");
     if (name === "home") {
-      btnHomeNav.classList.add("hidden");
+      topbar.classList.add("hidden");
     } else {
-      btnHomeNav.classList.remove("hidden");
+      topbar.classList.remove("hidden");
     }
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }
+
+  function isTabletDevice() {
+    const hasTouch =
+      (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) ||
+      navigator.maxTouchPoints > 0;
+    const minSide = Math.min(window.screen.width, window.screen.height);
+    return hasTouch && minSide >= 600;
+  }
+
+  function enterTabletFullscreen() {
+    if (!isTabletDevice()) return;
+    if (document.fullscreenElement || document.webkitFullscreenElement) return;
+    const el = document.documentElement;
+    try {
+      if (el.requestFullscreen) {
+        const res = el.requestFullscreen();
+        if (res && typeof res.catch === "function") res.catch(() => {});
+      } else if (el.webkitRequestFullscreen) {
+        el.webkitRequestFullscreen();
+      }
+    } catch (_) {
+      // 일부 브라우저 정책상 미지원 시 무시
+    }
+  }
+
+  if (homeFloatingDice) {
+    homeFloatingDice.appendChild(window.createDiceUnit("", false));
   }
 
   // ==================== 모달 로직 ====================
@@ -133,21 +162,18 @@
     });
   });
 
-  // ==================== 사운드 & 네비게이션 ====================
-  btnSoundToggle.addEventListener("click", () => {
-    const on = window.SoundFX.toggle();
-    btnSoundToggle.textContent = on ? "🔊 소리 켜짐" : "🔇 소리 꺼짐";
-  });
-
+  // ==================== 네비게이션 ====================
   btnHomeNav.addEventListener("click", () => {
     showScreen("home");
   });
 
   document.getElementById("btn-choose-exp1").addEventListener("click", () => {
+    enterTabletFullscreen();
     showScreen("exp1Mode");
   });
 
   document.getElementById("btn-choose-exp2").addEventListener("click", () => {
+    enterTabletFullscreen();
     startGame("exp2", null);
   });
 
@@ -213,8 +239,8 @@
     stageCard.classList.remove("win-state", "lose-state");
     outcomeBanner.className = "outcome-banner";
     outcomeBanner.textContent = bundled
-      ? `라운드 ${state.round}~${state.round + 2}에 적용할 눈금 2개와 회당 베팅액을 정하세요!`
-      : "눈금 2개와 베팅 금액을 정한 뒤 주사위를 굴려보세요!";
+      ? `라운드 ${state.round}~${state.round + 2} 공통 눈금 2개 및 회당 베팅액 선택`
+      : "눈금 2개 및 베팅 금액 선택";
 
     // 주사위 생성 (즉각/실험2: 1개, 묶음: 3개)
     diceArena.innerHTML = "";
@@ -368,12 +394,12 @@
       btn.classList.toggle("selected", state.selectedFaces.includes(face));
     });
     if (state.selectedFaces.length === 0) {
-      selectedFacesText.textContent = "선택됨: 없음 (2개를 고르세요)";
+      selectedFacesText.textContent = "선택 눈금: 없음";
     } else if (state.selectedFaces.length === 1) {
-      selectedFacesText.textContent = `선택됨: [${state.selectedFaces[0]}] — 1개 더 고르세요`;
+      selectedFacesText.textContent = `선택 눈금: [${state.selectedFaces[0]}] (1개 추가 선택)`;
     } else {
       const sorted = [...state.selectedFaces].sort((a, b) => a - b);
-      selectedFacesText.textContent = `선택됨: [${sorted.join(", ")}] (당첨 확률 33.3%)`;
+      selectedFacesText.textContent = `선택 눈금: [${sorted.join(", ")}] (당첨 확률 33.3%)`;
     }
     updateRollButtonState();
   }
@@ -425,8 +451,7 @@
     updateRollButtonState();
     stageCard.classList.remove("win-state", "lose-state");
     outcomeBanner.className = "outcome-banner";
-    outcomeBanner.textContent = "🎲 주사위가 힘차게 구르고 있습니다...";
-    window.SoundFX.playRoll();
+    outcomeBanner.textContent = "주사위 회전 중";
 
     const chosen = [...state.selectedFaces].sort((a, b) => a - b);
     const bet = state.betAmount;
@@ -478,18 +503,16 @@
 
       if (bet === 0) {
         outcomeBanner.className = "outcome-banner neutral";
-        outcomeBanner.textContent = `이번 3라운드는 베팅 없이 기본금 15,000원을 안전하게 모았습니다!`;
+        outcomeBanner.textContent = `무베팅 완료 (기본금 +15,000원 적립)`;
       } else if (blockNet > 0) {
         stageCard.classList.add("win-state");
         outcomeBanner.className = "outcome-banner win";
-        outcomeBanner.textContent = `🎉 3번 중 ${hitCount}번 적중! 베팅 순수익 ${formatSignedWon(blockNet)} (기본금 포함 총 +${formatWon(15000 + blockNet)})`;
-        window.SoundFX.playWin();
+        outcomeBanner.textContent = `3회 중 ${hitCount}회 적중 · 순수익 ${formatSignedWon(blockNet)} (기본금 포함 +${formatWon(15000 + blockNet)})`;
         window.launchConfetti(42);
       } else {
         stageCard.classList.add("lose-state");
         outcomeBanner.className = "outcome-banner lose";
-        outcomeBanner.textContent = `😢 3번 모두 빗나갔습니다... 베팅 손실 ${formatSignedWon(blockNet)} (남은 기본금 +${formatWon(15000 + blockNet)})`;
-        window.SoundFX.playLose();
+        outcomeBanner.textContent = `3회 모두 미적중 · 손실 ${formatSignedWon(blockNet)} (잔여 기본금 +${formatWon(15000 + blockNet)})`;
       }
     } else {
       // 단일 라운드 (실험 1 즉각 or 실험 2)
@@ -536,13 +559,12 @@
         outcomeBanner.className = "outcome-banner neutral";
         outcomeBanner.textContent =
           state.experiment === "exp1"
-            ? `베팅하지 않고 이번 라운드 5,000원을 그대로 저축했습니다! (나온 눈금: ${rolled})`
-            : `이번 라운드는 베팅하지 않고 쉬어갔습니다. (나온 눈금: ${rolled})`;
+            ? `무베팅 완료 · 기본금 +5,000원 적립 (나온 눈금: ${rolled})`
+            : `무베팅 완료 · 관전 처리 (나온 눈금: ${rolled})`;
       } else if (hit) {
         stageCard.classList.add("win-state");
         outcomeBanner.className = "outcome-banner win";
-        outcomeBanner.textContent = `🎉 대성공! 눈금 ${rolled} 적중으로 ${formatSignedWon(profit)}을 벌었습니다!`;
-        window.SoundFX.playWin();
+        outcomeBanner.textContent = `적중 · 눈금 ${rolled} (순수익 ${formatSignedWon(profit)})`;
         window.launchConfetti(36);
       } else {
         stageCard.classList.add("lose-state");
@@ -550,11 +572,9 @@
         if (state.experiment === "exp2" && state.balance <= 0) {
           state.balance = 0;
           state.isBankrupt = true;
-          outcomeBanner.textContent = `💥 파산! 눈금 ${rolled}이 나와 전 재산(${formatWon(bet)})을 잃고 0원이 되었습니다...`;
-          window.SoundFX.playBankrupt();
+          outcomeBanner.textContent = `파산 · 눈금 ${rolled} (전액 ${formatWon(bet)} 손실, 잔액 0원)`;
         } else {
-          outcomeBanner.textContent = `😢 아쉽네요! 눈금 ${rolled}이 나와 ${formatWon(bet)}을 잃었습니다.`;
-          window.SoundFX.playLose();
+          outcomeBanner.textContent = `미적중 · 눈금 ${rolled} (손실 -${formatWon(bet)})`;
         }
       }
     }
@@ -567,7 +587,7 @@
     btnNextRound.classList.remove("hidden");
     const step = bundled ? 3 : 1;
     const isLast = state.round + step > TOTAL_ROUNDS || state.isBankrupt;
-    btnNextRound.textContent = isLast ? "최종 결과 보기 →" : "다음 라운드로 →";
+    btnNextRound.textContent = isLast ? "최종 결과" : "다음 라운드";
   });
 
   btnNextRound.addEventListener("click", () => {
@@ -602,8 +622,8 @@
     }
 
     resTitle.textContent = state.isBankrupt
-      ? `${state.history.length}라운드 만에 파산했습니다 💥`
-      : "12라운드 실험 완료!";
+      ? `${state.history.length}라운드 파산`
+      : "12라운드 실험 완료";
 
     const netVsBase = state.balance - 60000;
     const winCount = state.history.filter((h) => h.hit).length;
@@ -623,25 +643,24 @@
           ? "매 라운드 결과를 바로 확인하는 방식"
           : "3라운드를 묶어서 결과를 확인하는 방식";
       insightBox.innerHTML = `
-        <strong>🔍 실험 1 분석 (${modeText})</strong><br />
-        매 라운드 5,000원 한도 대비 평균 <strong>${(avgPct * 100).toFixed(1)}%</strong>를 베팅하셨습니다.
-        이 게임은 기댓값이 +16.7%이므로 이론상 100% 베팅 시 평균 70,000원을 기대할 수 있습니다.
+        <strong>실험 1 분석 (${modeText})</strong><br />
+        매 라운드 5,000원 한도 대비 평균 베팅 비율: <strong>${(avgPct * 100).toFixed(1)}%</strong><br />
         ${
           state.exp1Mode === "immediate"
-            ? "매번 실패를 직접 목격할 때 손실회피가 강해져 베팅액이 줄어드는지, 3라운드 묶음 모드와 직접 비교해 보세요!"
-            : "3라운드를 묶어서 보니 1~2번 져도 나머지 라운드에서 만회할 수 있다는 심리적 여유가 생기지 않았나요? 즉각 확인 모드와 비교해 보세요!"
+            ? "즉각 확인 방식과 3라운드 묶음 방식 간 베팅 비율 차이 비교 권장"
+            : "3라운드 묶음 확인 시 손실 체감 빈도 감소에 따른 베팅 비율 변화 확인"
         }
       `;
     } else {
       insightBox.innerHTML = `
-        <strong>🔍 실험 2 분석 (켈리 기준 최적 비율: 6.67%)</strong><br />
-        보유 자금 대비 평균 <strong>${(avgPct * 100).toFixed(1)}%</strong>를 베팅하셨습니다.
+        <strong>실험 2 분석 (켈리 기준 최적 비율: 6.67%)</strong><br />
+        보유 자금 대비 평균 베팅 비율: <strong>${(avgPct * 100).toFixed(1)}%</strong><br />
         ${
           state.isBankrupt
-            ? "기댓값이 +16.7%로 유리한 게임이었지만, 과도한 베팅(또는 올인)으로 인해 66.7%의 실패 확률을 견디지 못하고 파산했습니다. 이것이 바로 '에르고딕성 붕괴'와 올인의 위험성입니다!"
+            ? "양의 기댓값(+16.7%) 구조에서도 과베팅·올인으로 인한 파산 발생"
             : avgPct > 0.133
-              ? "켈리 기준의 2배(13.3%)를 넘는 공격적인 베팅을 하셨습니다. 이번엔 운 좋게 생존했더라도, 장기 반복 시 복리 성장률이 마이너스로 떨어질 위험이 큽니다."
-              : "켈리 기준(6.67%) 주변에서 안정적으로 자금을 관리하셨습니다! 살아남아야 복리의 마법이 작동합니다."
+              ? "켈리 기준 2배(13.3%) 초과 구간: 장기 반복 시 음의 복리 성장 위험 구간"
+              : "켈리 기준(6.67%) 부근의 안정적 자금 관리 달성"
         }
       `;
     }

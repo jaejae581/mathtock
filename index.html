@@ -2,36 +2,36 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>행동경제학 & 자금관리 주사위 실험실</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>행동경제학 및 자금관리 실험</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <div id="confetti-layer" aria-hidden="true"></div>
 
   <div class="app-shell">
-    <!-- 상단 유틸리티 바 (게임 화면에서만 주로 활용, 홈에서는 최소화) -->
-    <header class="topbar" id="topbar">
-      <button type="button" class="icon-btn hidden" id="btn-home-nav" title="홈으로 돌아가기">
-        ← 홈으로
-      </button>
-      <div class="topbar-spacer"></div>
-      <button type="button" class="icon-btn" id="btn-sound-toggle" title="효과음 켜기/끄기">
-        🔊 소리 켜짐
+    <header class="topbar hidden" id="topbar">
+      <button type="button" class="icon-btn" id="btn-home-nav">
+        홈
       </button>
     </header>
 
-    <!-- 1. 홈 화면: 버튼 2개 + 각각의 ? 버튼만 배치 -->
+    <!-- 1. 홈 화면: 둥둥 떠다니는 3D 주사위 + 제목 + 2개 실험 버튼 + ? 버튼 -->
     <main id="screen-home" class="screen active">
       <div class="home-center">
+        <div class="home-hero">
+          <div class="floating-dice-wrap" id="home-floating-dice" aria-hidden="true"></div>
+          <h1 class="home-title">행동경제학 및 자금관리 실험</h1>
+        </div>
+
         <div class="experiment-grid">
           <div class="experiment-slot">
             <button type="button" class="exp-main-btn exp-1" id="btn-choose-exp1">
               <span class="exp-badge">실험 1</span>
               <span class="exp-title">손실회피 게임</span>
-              <span class="exp-sub">유리 그니즈 &amp; 포터스 실험<br />매 라운드 5,000원 · 12라운드</span>
+              <span class="exp-sub">유리 그니즈 &amp; 포터스 실험<br />라운드당 5,000원 · 총 12라운드</span>
             </button>
-            <button type="button" class="help-q-btn" data-help="exp1" aria-label="실험 1 설명 보기">
+            <button type="button" class="help-q-btn" data-help="exp1" aria-label="실험 1 설명">
               ?
             </button>
           </div>
@@ -40,9 +40,9 @@
             <button type="button" class="exp-main-btn exp-2" id="btn-choose-exp2">
               <span class="exp-badge">실험 2</span>
               <span class="exp-title">자금 관리 · 켈리 기준</span>
-              <span class="exp-sub">올인 위험과 복리 성장<br />60,000원 스타트 · 12라운드</span>
+              <span class="exp-sub">올인 위험 및 복리 성장<br />60,000원 스타트 · 총 12라운드</span>
             </button>
-            <button type="button" class="help-q-btn" data-help="exp2" aria-label="실험 2 설명 보기">
+            <button type="button" class="help-q-btn" data-help="exp2" aria-label="실험 2 설명">
               ?
             </button>
           </div>
@@ -50,43 +50,41 @@
       </div>
     </main>
 
-    <!-- 2. 실험 1: 2지 선다 화면 (즉각 결과 vs 3라운드 묶음) -->
+    <!-- 2. 실험 1: 결과 확인 방식 2지 선다 -->
     <section id="screen-exp1-mode" class="screen">
       <div class="mode-container">
         <span class="pill-tag">실험 1 · 손실회피 실험</span>
-        <h1 class="section-heading">결과를 확인하는 방식을 선택하세요</h1>
+        <h1 class="section-heading">결과 확인 방식 선택</h1>
         <p class="section-desc">
-          매 라운드 <strong>5,000원</strong>이 새로 지급됩니다 (이전 라운드 잔액·수익 이월 불가).<br />
-          총 12라운드 동안 주사위 눈금 2개를 맞히면 <strong>순수익 2.5배</strong>를 얻습니다.
+          매 라운드 5,000원 지급 (이월 불가) · 눈금 2개 적중 시 순수익 2.5배
         </p>
 
         <div class="mode-cards">
           <button type="button" class="mode-card" id="btn-exp1-immediate">
-            <div class="mode-icon">⚡</div>
-            <h2>즉각 결과 확인하기</h2>
+            <span class="mode-code">TYPE A</span>
+            <h2>즉각 결과 확인</h2>
             <p>
-              매 라운드마다 눈금 2개와 베팅 금액을 정하고,<br />
-              <strong>주사위 결과를 바로 확인</strong>합니다.
+              매 라운드 눈금 2개 및 베팅 금액 결정 후<br />
+              결과 즉시 확인
             </p>
-            <span class="mode-meta">1라운드씩 × 12번 진행</span>
+            <span class="mode-meta">1라운드 × 12회</span>
           </button>
 
           <button type="button" class="mode-card" id="btn-exp1-bundled">
-            <div class="mode-icon">📦</div>
-            <h2>3개 라운드 묶어서 결과 확인하기</h2>
+            <span class="mode-code">TYPE B</span>
+            <h2>3라운드 묶음 확인</h2>
             <p>
-              3라운드 동안 사용할 <strong>눈금 2개와 회당 베팅액</strong>을<br />
-              한 번에 정한 뒤, 주사위 3개를 굴려 결과를 확인합니다.
+              3라운드 공통 눈금 2개 및 회당 베팅 금액 결정 후<br />
+              주사위 3개 동시 확인
             </p>
-            <span class="mode-meta">3라운드 묶음 × 4번 진행</span>
+            <span class="mode-meta">3라운드 × 4회</span>
           </button>
         </div>
       </div>
     </section>
 
-    <!-- 3. 게임 플레이 화면 (실험 1 & 실험 2 공용) -->
+    <!-- 3. 게임 플레이 화면 (스크롤 없이 한 화면에 맞춘 구성) -->
     <section id="screen-game" class="screen">
-      <!-- 상단 실시간 자금 현황판 -->
       <div class="hud-bar">
         <div class="hud-card">
           <span class="hud-label">진행 라운드</span>
@@ -96,12 +94,12 @@
 
         <div class="hud-card hud-balance">
           <span class="hud-label" id="hud-balance-label">현재 누적 자산</span>
-          <strong class="hud-value money-pop" id="hud-balance">0원</strong>
-          <span class="hud-sub" id="hud-balance-sub">안전하게 모인 돈 포함</span>
+          <strong class="hud-value" id="hud-balance">0원</strong>
+          <span class="hud-sub" id="hud-balance-sub">안전 적립금 포함</span>
         </div>
 
         <div class="hud-card">
-          <span class="hud-label">누적 딴 돈 / 잃은 돈</span>
+          <span class="hud-label">누적 수익 / 손실</span>
           <div class="hud-split">
             <span class="gain-text" id="hud-total-won">+0원</span>
             <span class="loss-text" id="hud-total-lost">-0원</span>
@@ -110,36 +108,32 @@
         </div>
       </div>
 
-      <!-- 중앙: 3D 주사위 무대 + 희노애락 배너 -->
       <div class="stage-card" id="stage-card">
         <div class="stage-header">
           <span class="rule-chip">눈금 2개 적중 시 <strong>순수익 +2.5배</strong> (원금 포함 3.5배)</span>
-          <span class="rule-chip" id="stage-budget-chip">이번 라운드 베팅 가능: 5,000원</span>
+          <span class="rule-chip" id="stage-budget-chip">이번 라운드 한도: 5,000원</span>
         </div>
 
-        <div class="dice-arena" id="dice-arena">
-          <!-- JS에서 1개 또는 3개의 3D 주사위 생성 -->
-        </div>
+        <div class="dice-arena" id="dice-arena"></div>
 
         <div class="outcome-banner" id="outcome-banner">
-          눈금 2개와 베팅 금액을 정한 뒤 주사위를 굴려보세요!
+          눈금 2개 및 베팅 금액 선택
         </div>
       </div>
 
-      <!-- 하단: 할 일 2가지 (1. 눈금 2개 선택, 2. 베팅 금액 결정) -->
       <div class="controls-panel" id="controls-panel">
         <div class="control-block">
           <div class="control-title-row">
             <h3>1. 주사위 눈금 2개 선택</h3>
-            <span class="selected-faces-text" id="selected-faces-text">선택됨: 없음 (2개를 고르세요)</span>
+            <span class="selected-faces-text" id="selected-faces-text">선택 눈금: 없음</span>
           </div>
           <div class="face-picker" id="face-picker">
-            <button type="button" class="face-btn" data-face="1">⚀ <span>1</span></button>
-            <button type="button" class="face-btn" data-face="2">⚁ <span>2</span></button>
-            <button type="button" class="face-btn" data-face="3">⚂ <span>3</span></button>
-            <button type="button" class="face-btn" data-face="4">⚃ <span>4</span></button>
-            <button type="button" class="face-btn" data-face="5">⚄ <span>5</span></button>
-            <button type="button" class="face-btn" data-face="6">⚅ <span>6</span></button>
+            <button type="button" class="face-btn" data-face="1">1</button>
+            <button type="button" class="face-btn" data-face="2">2</button>
+            <button type="button" class="face-btn" data-face="3">3</button>
+            <button type="button" class="face-btn" data-face="4">4</button>
+            <button type="button" class="face-btn" data-face="5">5</button>
+            <button type="button" class="face-btn" data-face="6">6</button>
           </div>
         </div>
 
@@ -157,21 +151,16 @@
             </div>
           </div>
 
-          <div class="quick-bet-row" id="quick-bet-row">
-            <!-- JS에서 실험 1 / 실험 2에 맞는 빠른 선택 버튼 생성 -->
-          </div>
-
-          <div class="bet-preview-row" id="bet-preview-row">
-            <!-- 당첨/실패 시 예상 금액 실시간 안내 -->
-          </div>
+          <div class="quick-bet-row" id="quick-bet-row"></div>
+          <div class="bet-preview-row" id="bet-preview-row"></div>
         </div>
 
         <div class="action-row">
           <button type="button" class="roll-btn" id="btn-roll">
-            🎲 주사위 굴리기!
+            주사위 굴리기
           </button>
           <button type="button" class="next-btn hidden" id="btn-next-round">
-            다음 라운드로 →
+            다음 라운드
           </button>
         </div>
       </div>
@@ -202,9 +191,7 @@
           </div>
         </div>
 
-        <div class="result-insight-box" id="result-insight-box">
-          <!-- 실험별 맞춤 인사이트 -->
-        </div>
+        <div class="result-insight-box" id="result-insight-box"></div>
 
         <div class="chart-card">
           <h3>라운드별 자산 변화 추이</h3>
@@ -221,7 +208,7 @@
                   <th>선택 눈금</th>
                   <th>베팅액</th>
                   <th>나온 눈금</th>
-                  <th>결과 (손익)</th>
+                  <th>결과</th>
                   <th>누적 자산</th>
                 </tr>
               </thead>
@@ -231,8 +218,8 @@
         </div>
 
         <div class="result-actions">
-          <button type="button" class="primary-btn" id="btn-play-again">같은 실험 다시 하기</button>
-          <button type="button" class="secondary-btn" id="btn-back-home">홈으로 돌아가기</button>
+          <button type="button" class="primary-btn" id="btn-play-again">다시 하기</button>
+          <button type="button" class="secondary-btn" id="btn-back-home">홈으로 이동</button>
         </div>
       </div>
     </section>
@@ -246,21 +233,19 @@
           <span class="pill-tag" id="modal-badge">실험 안내</span>
           <h2 id="modal-title">실험 제목</h2>
         </div>
-        <button type="button" class="modal-close" id="btn-close-modal" aria-label="닫기">✕</button>
+        <button type="button" class="modal-close" id="btn-close-modal" aria-label="닫기">닫기</button>
       </div>
 
       <div class="modal-tabs">
         <button type="button" class="modal-tab active" data-level="kid">
-          🎒 초등 6학년 버전 (쉬운 설명)
+          초등 6학년 버전
         </button>
         <button type="button" class="modal-tab" data-level="adult">
-          🎓 성인 · 공식 버전 (심화 분석)
+          성인 · 공식 버전
         </button>
       </div>
 
-      <div class="modal-body" id="modal-body">
-        <!-- explanations.js에서 렌더링 -->
-      </div>
+      <div class="modal-body" id="modal-body"></div>
     </div>
   </div>
 
