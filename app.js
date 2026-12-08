@@ -475,8 +475,8 @@
     setControlsEnabled(false);
     updateRollButtonState();
     stageCard.classList.remove("win-state", "lose-state");
-    outcomeBanner.className = "outcome-banner";
-    outcomeBanner.textContent = "주사위 회전 중";
+    outcomeBanner.className = "outcome-banner is-empty";
+    outcomeBanner.textContent = "\u00A0";
 
     const chosen = [...state.selectedFaces].sort((a, b) => a - b);
     const bet = state.betAmount;
