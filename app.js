@@ -400,22 +400,22 @@
       const win3 = b * WIN_MULTIPLIER * 3;
       betPreviewRow.innerHTML = `
         <span>남겨둔 코인: <strong>${formatWon(unbetTotal)}</strong></span>
-        <span>적중 시 순증가: <strong class="win-num">1회 ${formatSignedWon(win1)} / 3회 ${formatSignedWon(win3)}</strong></span>
-        <span>모두 실패 시 감소: <strong class="lose-num">${formatSignedWon(-b * 3)}</strong></span>
+        <span>적중 시 수익: <strong class="win-num">1회 ${formatSignedWon(win1)} / 3회 ${formatSignedWon(win3)}</strong></span>
+        <span>모두 실패 시 손실: <strong class="lose-num">${formatSignedWon(-b * 3)}</strong></span>
       `;
     } else if (state.experiment === "exp1") {
       const keep = EXP1_ROUND_ALLOWANCE - b;
       betPreviewRow.innerHTML = `
         <span>남겨둔 코인: <strong>${formatWon(keep)}</strong></span>
-        <span>적중 시 순증가: <strong class="win-num">+${formatWon(b * WIN_MULTIPLIER)}</strong></span>
-        <span>실패 시 감소: <strong class="lose-num">-${formatWon(b)}</strong></span>
+        <span>적중 시 수익: <strong class="win-num">+${formatWon(b * WIN_MULTIPLIER)}</strong></span>
+        <span>실패 시 손실: <strong class="lose-num">-${formatWon(b)}</strong></span>
       `;
     } else {
       const pct = state.balance > 0 ? ((b / state.balance) * 100).toFixed(1) : "0.0";
       betPreviewRow.innerHTML = `
         <span>보유 코인 대비 비율: <strong>${pct}%</strong></span>
-        <span>적중 시 순증가: <strong class="win-num">+${formatWon(b * WIN_MULTIPLIER)}</strong></span>
-        <span>실패 시 감소: <strong class="lose-num">-${formatWon(b)}</strong></span>
+        <span>적중 시 수익: <strong class="win-num">+${formatWon(b * WIN_MULTIPLIER)}</strong></span>
+        <span>실패 시 손실: <strong class="lose-num">-${formatWon(b)}</strong></span>
       `;
     }
   }
@@ -589,7 +589,7 @@
       } else if (hit) {
         stageCard.classList.add("win-state");
         outcomeBanner.className = "outcome-banner win";
-        outcomeBanner.textContent = `적중 · 순증가 ${formatSignedWon(profit)}`;
+        outcomeBanner.textContent = `적중 · 수익 ${formatSignedWon(profit)}`;
         window.launchConfetti(36);
       } else {
         stageCard.classList.add("lose-state");
@@ -597,9 +597,9 @@
         if (state.experiment === "exp2" && state.balance <= 0) {
           state.balance = 0;
           state.isBankrupt = true;
-          outcomeBanner.textContent = `코인 소진 · 전부 ${formatWon(bet)} 감소 (잔여 0코인)`;
+          outcomeBanner.textContent = `파산 · 전액 ${formatWon(bet)} 손실 (잔여 0코인)`;
         } else {
-          outcomeBanner.textContent = `미적중 · 감소 -${formatWon(bet)}`;
+          outcomeBanner.textContent = `미적중 · 손실 -${formatWon(bet)}`;
         }
       }
     }
@@ -647,7 +647,7 @@
     }
 
     resTitle.textContent = state.isBankrupt
-      ? `${state.history.length}라운드 코인 소진`
+      ? `${state.history.length}라운드 파산`
       : "12라운드 실험 완료";
 
     const netVsBase = state.balance - 60000;
@@ -673,7 +673,7 @@
         ${
           state.exp1Mode === "immediate"
             ? "즉각 확인 방식과 3라운드 묶음 방식 간 코인 투입 비율 차이 비교 권장"
-            : "3라운드 묶음 확인 시 감소 체감 빈도 저하에 따른 투입 비율 변화 확인"
+            : "3라운드 묶음 확인 시 손실 체감 빈도 감소에 따른 투입 비율 변화 확인"
         }
       `;
     } else {
@@ -682,7 +682,7 @@
         보유 코인 대비 평균 투입 비율: <strong>${(avgPct * 100).toFixed(1)}%</strong><br />
         ${
           state.isBankrupt
-            ? "양의 기댓값(+16.7%) 구조에서도 과도한 투입·전부 걸기로 인한 코인 소진 발생"
+            ? "양의 기댓값(+16.7%) 구조에서도 과도한 투입·전부 걸기로 인한 파산 발생"
             : avgPct > 0.133
               ? "켈리 기준 2배(13.3%) 초과 구간: 장기 반복 시 음의 복리 성장 위험 구간"
               : "켈리 기준(6.67%) 부근의 안정적 코인 관리 달성"
@@ -846,6 +846,7 @@
   const simStatMin = document.getElementById("sim-stat-min");
   const simStatStd = document.getElementById("sim-stat-std");
   const simStatTailLabel = document.getElementById("sim-stat-tail-label");
+  const simStatTailTip = document.getElementById("sim-stat-tail-tip");
   const simStatTail = document.getElementById("sim-stat-tail");
   const simProgressLabel = document.getElementById("sim-progress-label");
   const simListCount = document.getElementById("sim-list-count");
@@ -889,6 +890,7 @@
       simNumber.step = "100";
       simUnitLabel.textContent = "코인";
       simStatTailLabel.textContent = "8만코인 이상";
+      if (simStatTailTip) simStatTailTip.dataset.tip = "80,000코인 이상 달성한 시행 비율";
     } else {
       simTitleEl.textContent = "실험 2 시뮬레이션";
       simRulePill.textContent = "60,000코인 스타트 · 복리";
@@ -900,7 +902,8 @@
       simNumber.max = "100";
       simNumber.step = "0.1";
       simUnitLabel.textContent = "%";
-      simStatTailLabel.textContent = "코인 소진 (0코인)";
+      simStatTailLabel.textContent = "파산 (0코인)";
+      if (simStatTailTip) simStatTailTip.dataset.tip = "보유 코인이 0이 된 파산 시행 비율";
     }
 
     renderSimQuickButtons();
@@ -1165,10 +1168,16 @@
 
       for (let k = 0; k < binCount; k++) {
         const val = minV + k * stepV;
-        const bh = (bins[k] / yScaleMax) * plotH;
+        const rawBh = (bins[k] / yScaleMax) * plotH;
+        const bh = bins[k] > 0 ? Math.max(3, rawBh) : 0;
         const x = padL + k * (barW + barGap) + barGap / 2;
         const y = padT + plotH - bh;
         const isHover = k === hoverIdx;
+
+        if (isHover) {
+          ctx.fillStyle = "rgba(255, 255, 255, 0.075)";
+          ctx.fillRect(x - barGap / 2, padT, barW + barGap, plotH);
+        }
 
         if (val > 60000) {
           ctx.fillStyle = isHover ? "#2ee59d" : "rgba(14, 203, 129, 0.85)";
@@ -1179,7 +1188,7 @@
         }
         drawTopRoundedBar(ctx, x, y, barW, bh, 4);
 
-        if (isHover) {
+        if (isHover && bh > 0) {
           ctx.strokeStyle = "#fcd535";
           ctx.lineWidth = 1.5;
           ctx.strokeRect(x, y, barW, bh);
@@ -1285,7 +1294,7 @@
     }
 
     if (ratio >= 1) {
-      // 100% 올인: 0코인(소진) vs 12연승
+      // 100% 올인: 0코인(파산) vs 12연승
       let zeroC = 0;
       let winAllC = 0;
       for (let i = 0; i < nTotal; i++) {
@@ -1297,8 +1306,16 @@
       const bw = Math.min(90, plotW * 0.18);
       const x0 = padL + plotW * 0.25 - bw / 2;
       const x1 = padL + plotW * 0.75 - bw / 2;
-      const h0 = (zeroC / maxBin) * plotH;
-      const h1 = (winAllC / maxBin) * plotH;
+      const h0 = zeroC > 0 ? Math.max(3, (zeroC / maxBin) * plotH) : 0;
+      const h1 = winAllC > 0 ? Math.max(3, (winAllC / maxBin) * plotH) : 0;
+
+      if (hoverIdx === 0) {
+        ctx.fillStyle = "rgba(255, 255, 255, 0.075)";
+        ctx.fillRect(x0 - 12, padT, bw + 24, plotH);
+      } else if (hoverIdx === 1) {
+        ctx.fillStyle = "rgba(255, 255, 255, 0.075)";
+        ctx.fillRect(x1 - 12, padT, bw + 24, plotH);
+      }
 
       ctx.fillStyle = hoverIdx === 0 ? "#ff687c" : "rgba(246, 70, 93, 0.85)";
       drawTopRoundedBar(ctx, x0, padT + plotH - h0, bw, h0, 5);
@@ -1311,7 +1328,7 @@
           y: padT,
           w: bw,
           h: plotH,
-          title: "0코인 (전액 소진)",
+          title: "0코인 (파산)",
           detail: `${zeroC.toLocaleString("ko-KR")}건 (${((zeroC / nTotal) * 100).toFixed(1)}%)`,
           sub: "1회 이상 미적중",
         },
@@ -1329,7 +1346,7 @@
       ctx.fillStyle = "#929aa5";
       ctx.font = "500 11px Pretendard, sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText("0코인 (소진)", x0 + bw / 2, h - 7);
+      ctx.fillText("0코인 (파산)", x0 + bw / 2, h - 7);
       ctx.fillText("12연승", x1 + bw / 2, h - 7);
       return;
     }
@@ -1360,10 +1377,16 @@
 
     for (let k = 0; k < binCount; k++) {
       const val = expectedVals[k];
-      const bh = (bins[k] / yScaleMax) * plotH;
+      const rawBh = (bins[k] / yScaleMax) * plotH;
+      const bh = bins[k] > 0 ? Math.max(3, rawBh) : 0;
       const x = padL + k * (barW + barGap) + barGap / 2;
       const y = padT + plotH - bh;
       const isHover = k === hoverIdx;
+
+      if (isHover) {
+        ctx.fillStyle = "rgba(255, 255, 255, 0.075)";
+        ctx.fillRect(x - barGap / 2, padT, barW + barGap, plotH);
+      }
 
       if (val >= 60000) {
         ctx.fillStyle = isHover ? "#2ee59d" : "rgba(14, 203, 129, 0.85)";
@@ -1372,7 +1395,7 @@
       }
       drawTopRoundedBar(ctx, x, y, barW, bh, 4);
 
-      if (isHover) {
+      if (isHover && bh > 0) {
         ctx.strokeStyle = "#fcd535";
         ctx.lineWidth = 1.5;
         ctx.strokeRect(x, y, barW, bh);
@@ -1569,8 +1592,8 @@
     if (simState.experiment === "exp2") {
       simListCount.textContent =
         n > 1000
-          ? `소진 ${zeroCount.toLocaleString("ko-KR")}건 · ${shownCap.toLocaleString("ko-KR")}건 표시`
-          : `${n.toLocaleString("ko-KR")}건 (소진 ${zeroCount.toLocaleString("ko-KR")}건)`;
+          ? `파산 ${zeroCount.toLocaleString("ko-KR")}건 · ${shownCap.toLocaleString("ko-KR")}건 표시`
+          : `${n.toLocaleString("ko-KR")}건 (파산 ${zeroCount.toLocaleString("ko-KR")}건)`;
     } else {
       simListCount.textContent =
         n > 1000

@@ -138,7 +138,6 @@
                 <span class="loss-text" id="hud-total-lost">-0코인</span>
               </div>
               <div class="hud-pnl-main">
-                <span class="hud-label">증감 통산</span>
                 <strong class="hud-pnl-value" id="hud-net-bet">0코인</strong>
               </div>
             </div>
@@ -179,7 +178,7 @@
                       <th>선택</th>
                       <th>투입</th>
                       <th>결과</th>
-                      <th>증감</th>
+                      <th>손익</th>
                       <th>누적</th>
                     </tr>
                   </thead>
@@ -329,35 +328,59 @@
           <div class="sim-col-center">
             <div class="sim-stats-grid">
               <div class="hud-card hud-balance">
-                <span class="hud-label">전체 평균</span>
+                <div class="stat-head">
+                  <span class="hud-label">전체 평균</span>
+                  <span class="stat-help-dot" tabindex="0" data-tip="모든 시행 결과의 산술평균">?</span>
+                </div>
                 <strong class="hud-value" id="sim-stat-avg">-</strong>
               </div>
               <div class="hud-card">
-                <span class="hud-label">중앙값</span>
+                <div class="stat-head">
+                  <span class="hud-label">중앙값</span>
+                  <span class="stat-help-dot" tabindex="0" data-tip="결과를 크기순으로 세웠을 때 정중앙 값">?</span>
+                </div>
                 <strong class="hud-value" id="sim-stat-med">-</strong>
               </div>
               <div class="hud-card">
-                <span class="hud-label">60,000코인 초과</span>
+                <div class="stat-head">
+                  <span class="hud-label">60,000코인 초과</span>
+                  <span class="stat-help-dot" tabindex="0" data-tip="기본 60,000코인보다 수익을 낸 비율">?</span>
+                </div>
                 <strong class="hud-value" id="sim-stat-above">-</strong>
               </div>
               <div class="hud-card">
-                <span class="hud-label" id="sim-stat-expected-label">이론 기댓값</span>
+                <div class="stat-head">
+                  <span class="hud-label" id="sim-stat-expected-label">이론 기댓값</span>
+                  <span class="stat-help-dot" tabindex="0" data-tip="수학적 확률로 계산한 평균 기대 코인">?</span>
+                </div>
                 <strong class="hud-value" id="sim-stat-expected">-</strong>
               </div>
               <div class="hud-card">
-                <span class="hud-label">최고</span>
+                <div class="stat-head">
+                  <span class="hud-label">최고</span>
+                  <span class="stat-help-dot" tabindex="0" data-tip="전체 시행 중 가장 높았던 최종 코인">?</span>
+                </div>
                 <strong class="hud-value gain-text" id="sim-stat-max">-</strong>
               </div>
               <div class="hud-card">
-                <span class="hud-label">최저</span>
+                <div class="stat-head">
+                  <span class="hud-label">최저</span>
+                  <span class="stat-help-dot" tabindex="0" data-tip="전체 시행 중 가장 낮았던 최종 코인">?</span>
+                </div>
                 <strong class="hud-value loss-text" id="sim-stat-min">-</strong>
               </div>
               <div class="hud-card">
-                <span class="hud-label">표준편차</span>
+                <div class="stat-head">
+                  <span class="hud-label">표준편차</span>
+                  <span class="stat-help-dot" tabindex="0" data-tip="결과가 평균에서 흩어진 정도 (변동성)">?</span>
+                </div>
                 <strong class="hud-value" id="sim-stat-std">-</strong>
               </div>
               <div class="hud-card">
-                <span class="hud-label" id="sim-stat-tail-label">8만코인 이상</span>
+                <div class="stat-head">
+                  <span class="hud-label" id="sim-stat-tail-label">8만코인 이상</span>
+                  <span class="stat-help-dot" id="sim-stat-tail-tip" tabindex="0" data-tip="80,000코인 이상 달성한 시행 비율">?</span>
+                </div>
                 <strong class="hud-value" id="sim-stat-tail">-</strong>
               </div>
             </div>
