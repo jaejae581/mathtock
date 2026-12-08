@@ -1392,13 +1392,14 @@ input:focus-visible {
 
 .sim-columns {
   display: grid;
-  grid-template-columns: 0.92fr 1.08fr;
-  gap: 14px;
+  grid-template-columns: 0.9fr 1.15fr 0.95fr;
+  gap: 12px;
   align-items: stretch;
 }
 
-.sim-left,
-.sim-right {
+.sim-col-left,
+.sim-col-center,
+.sim-col-right {
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -1428,10 +1429,11 @@ input:focus-visible {
 }
 
 .sim-small-val {
-  font-size: 1rem;
+  font-size: 0.95rem;
 }
 
 .sim-canvas-card {
+  flex: 1;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -1439,14 +1441,17 @@ input:focus-visible {
 
 #sim-canvas {
   width: 100%;
-  height: 140px;
+  flex: 1;
+  min-height: 220px;
   display: block;
   background-color: var(--bg-main);
   border-radius: 10px;
 }
 
 .sim-list-card {
-  min-height: 180px;
+  flex: 1;
+  height: 0;
+  min-height: 100%;
 }
 
 .sim-results-scroll {
@@ -1454,7 +1459,7 @@ input:focus-visible {
   min-height: 0;
   overflow-y: auto;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 6px;
   align-content: start;
   padding-right: 4px;
@@ -1509,9 +1514,14 @@ input:focus-visible {
     grid-template-columns: 1fr;
   }
 
+  .sim-list-card {
+    height: auto;
+    min-height: 220px;
+    max-height: 300px;
+  }
+
   .sim-results-scroll {
     grid-template-columns: repeat(3, 1fr);
-    max-height: 220px;
   }
 
   .live-history-card {

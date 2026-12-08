@@ -274,8 +274,8 @@
         </div>
 
         <div class="sim-columns">
-          <!-- 왼쪽: 조건 설정 -->
-          <div class="sim-left">
+          <!-- 1단 (왼쪽): 조건 설정 -->
+          <div class="sim-col-left">
             <div class="panel-card sim-panel">
               <div class="control-title-row">
                 <h3>1. 주사위 눈금 2개 선택</h3>
@@ -323,8 +323,8 @@
             </button>
           </div>
 
-          <!-- 오른쪽: 평균, 분포, 전체 결과 목록 -->
-          <div class="sim-right">
+          <!-- 2단 (가운데): 요약 통계 + 세밀한 분포 그래프 -->
+          <div class="sim-col-center">
             <div class="sim-stats-grid">
               <div class="hud-card hud-balance">
                 <span class="hud-label">전체 평균</span>
@@ -349,9 +349,12 @@
                 <h3>최종 콩 분포</h3>
                 <span class="live-history-count" id="sim-progress-label">대기</span>
               </div>
-              <canvas id="sim-canvas" width="600" height="140"></canvas>
+              <canvas id="sim-canvas" width="600" height="240"></canvas>
             </div>
+          </div>
 
+          <!-- 3단 (오른쪽): 전체 결과 목록 (고정 높이 내부 스크롤) -->
+          <div class="sim-col-right">
             <div class="live-history-card sim-list-card">
               <div class="live-history-head">
                 <h3>전체 결과 목록</h3>

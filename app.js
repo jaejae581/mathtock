@@ -1035,8 +1035,93 @@
     const h = simCanvas.height;
     ctx.clearRect(0, 0, w, h);
 
-    const maxVal = Math.max(100000, ...resultsSlice);
-    const binCount = 16;
+    const padL = 16;
+    const padR = 16;
+    const padT = 18;
+    const padB = 26;
+    const plotW = w - padL - padR;
+    const plotH = h - padT - padB;
+
+    if (simState.experiment === "exp1") {
+      const bet = simState.value;
+      if (bet === 0) {
+        const bw = 44;
+        const bx = padL + plotW / 2 - bw / 2;
+        ctx.fillStyle = "rgba(56, 189, 248, 0.72)";
+        ctx.fillRect(bx, padT, bw, plotH);
+        ctx.fillStyle = "#eab308";
+        ctx.font = "600 11px Pretendard, sans-serif";
+        ctx.fillText("60,000콩 (100%)", bx - 16, h - 7);
+        return;
+      }
+
+      // 실험 1: 적중 횟수 K = 0..12 (정확히 13개 막대 -> 종 모양 이항/정규분포)
+      const minV = 60000 - TOTAL_ROUNDS * bet;
+      const stepV = 3.5 * bet;
+      const binCount = TOTAL_ROUNDS + 1;
+      const bins = new Array(binCount).fill(0);
+
+      for (let i = 0; i < resultsSlice.length; i++) {
+        const k = Math.max(0, Math.min(TOTAL_ROUNDS, Math.round((resultsSlice[i] - minV) / stepV)));
+        bins[k]++;
+      }
+
+      const maxBin = Math.max(1, ...bins);
+      const barGap = 4;
+      const barW = plotW / binCount - barGap;
+
+      for (let k = 0; k < binCount; k++) {
+        const val = minV + k * stepV;
+        const bh = (bins[k] / maxBin) * plotH;
+        const x = padL + k * (barW + barGap);
+        const y = h - padB - bh;
+        ctx.fillStyle = val > 60000 ? "rgba(34, 197, 94, 0.72)" : val < 60000 ? "rgba(56, 189, 248, 0.68)" : "rgba(148, 163, 184, 0.65)";
+        ctx.fillRect(x, y, barW, bh);
+      }
+
+      // 이론적 정규분포 근사 곡선 (n=12, p=1/3 -> mu=4, sigma=sqrt(8/3))
+      const nTotal = resultsSlice.length;
+      const muK = TOTAL_ROUNDS * (1 / 3);
+      const sigmaK = Math.sqrt(TOTAL_ROUNDS * (1 / 3) * (2 / 3));
+      ctx.strokeStyle = "rgba(248, 250, 252, 0.75)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let px = 0; px <= 100; px++) {
+        const kCont = (px / 100) * TOTAL_ROUNDS;
+        const pdf =
+          (1 / (sigmaK * Math.sqrt(2 * Math.PI))) *
+          Math.exp(-0.5 * Math.pow((kCont - muK) / sigmaK, 2));
+        const expectedCount = pdf * nTotal;
+        const x = padL + (kCont + 0.5) * (barW + barGap) - barGap / 2;
+        const y = Math.max(padT, h - padB - (expectedCount / maxBin) * plotH);
+        if (px === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      // 60,000콩 기준선
+      const kBase = (60000 - minV) / stepV;
+      const baseX = padL + (kBase + 0.5) * (barW + barGap) - barGap / 2;
+      ctx.strokeStyle = "#eab308";
+      ctx.lineWidth = 2;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      ctx.moveTo(baseX, padT - 4);
+      ctx.lineTo(baseX, h - padB);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = "#eab308";
+      ctx.font = "600 11px Pretendard, sans-serif";
+      ctx.fillText("60,000콩", Math.min(w - 56, Math.max(padL, baseX - 24)), h - 7);
+      return;
+    }
+
+    // 실험 2: 세밀한 28개 구간 막대
+    const sorted = [...resultsSlice].sort((a, b) => a - b);
+    const p97 = sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * 0.97))];
+    const maxVal = Math.max(100000, p97 * 1.05);
+    const binCount = 28;
     const bins = new Array(binCount).fill(0);
     const binSize = maxVal / binCount;
 
@@ -1046,13 +1131,7 @@
     }
 
     const maxBin = Math.max(1, ...bins);
-    const padL = 12;
-    const padR = 12;
-    const padT = 14;
-    const padB = 22;
-    const plotW = w - padL - padR;
-    const plotH = h - padT - padB;
-    const barGap = 4;
+    const barGap = 2;
     const barW = plotW / binCount - barGap;
 
     for (let i = 0; i < binCount; i++) {
@@ -1060,7 +1139,7 @@
       const x = padL + i * (barW + barGap);
       const y = h - padB - bh;
       const binStart = i * binSize;
-      ctx.fillStyle = binStart >= 60000 ? "rgba(34, 197, 94, 0.72)" : "rgba(56, 189, 248, 0.65)";
+      ctx.fillStyle = binStart >= 60000 ? "rgba(34, 197, 94, 0.72)" : i === 0 ? "rgba(239, 68, 68, 0.72)" : "rgba(56, 189, 248, 0.65)";
       ctx.fillRect(x, y, barW, bh);
     }
 
@@ -1077,7 +1156,7 @@
 
     ctx.fillStyle = "#eab308";
     ctx.font = "600 11px Pretendard, sans-serif";
-    ctx.fillText("60,000콩", Math.min(w - 54, Math.max(padL, baseX - 22)), h - 6);
+    ctx.fillText("60,000콩", Math.min(w - 56, Math.max(padL, baseX - 24)), h - 7);
   }
 
   function updateSimStatsDisplay(slice) {
