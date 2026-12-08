@@ -110,7 +110,7 @@ input:focus-visible {
 }
 
 .app-shell {
-  max-width: 1120px;
+  max-width: 1240px;
   margin: 0 auto;
   padding: 16px 20px;
   min-height: 100dvh;
@@ -288,9 +288,14 @@ input:focus-visible {
 }
 
 /* ==================== 2. 실험 1: 2지 선다 화면 ==================== */
+#screen-exp1-mode.active {
+  justify-content: center;
+}
+
 .mode-container {
   max-width: 780px;
-  margin: 24px auto;
+  width: 100%;
+  margin: 0 auto;
   text-align: center;
 }
 
@@ -373,23 +378,55 @@ input:focus-visible {
   border-radius: 999px;
 }
 
-/* ==================== 3. 게임 플레이 화면 (좌우 2단 맞춤) ==================== */
+/* ==================== 3. 게임 플레이 화면 (상단 라운드 / 3단 / 하단 버튼) ==================== */
 #screen-game.active {
   justify-content: center;
 }
 
-.game-split {
+.game-board {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+.round-banner {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  user-select: none;
+}
+
+.round-banner-main {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.round-mode-pill {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #7dd3fc;
+  background-color: rgba(56, 189, 248, 0.12);
+  padding: 4px 12px;
+  border-radius: 999px;
+}
+
+.game-columns {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14px;
-  flex: 1;
-  min-height: 0;
-  max-height: calc(100dvh - 32px);
+  grid-template-columns: 1fr 1.05fr 0.95fr;
+  gap: 12px;
   align-items: stretch;
 }
 
-.game-left,
-.game-right {
+.col-left,
+.col-center,
+.col-right {
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -401,51 +438,14 @@ input:focus-visible {
   background-color: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: 14px;
-  padding: 14px 16px;
-}
-
-.hud-bar {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 10px;
-  margin-bottom: 0;
-  flex-shrink: 0;
-}
-
-.hud-pnl {
-  grid-column: 1 / -1;
-  padding: 8px 14px 10px;
-  gap: 4px;
-}
-
-.hud-pnl-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 0.75rem;
-  font-weight: 600;
-}
-
-.hud-pnl-main {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  gap: 1px;
-}
-
-.hud-pnl-value {
-  font-size: clamp(1.25rem, 2.3vw, 1.5rem);
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  padding: 12px 14px;
 }
 
 .hud-card {
   background-color: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: 12px;
-  padding: 10px 14px;
+  padding: 12px 16px;
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -463,7 +463,7 @@ input:focus-visible {
 }
 
 .hud-value {
-  font-size: clamp(1.12rem, 2.2vw, 1.35rem);
+  font-size: clamp(1.18rem, 2vw, 1.4rem);
   font-weight: 700;
   letter-spacing: -0.02em;
 }
@@ -473,16 +473,36 @@ input:focus-visible {
 }
 
 .hud-sub {
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   color: var(--text-muted);
 }
 
-.hud-split {
+.hud-pnl {
+  padding: 10px 14px 12px;
+  gap: 4px;
+}
+
+.hud-pnl-top {
   display: flex;
-  align-items: baseline;
-  gap: 10px;
-  font-size: clamp(0.98rem, 1.8vw, 1.1rem);
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.hud-pnl-main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 2px;
+}
+
+.hud-pnl-value {
+  font-size: clamp(1.3rem, 2.2vw, 1.55rem);
   font-weight: 700;
+  letter-spacing: -0.02em;
 }
 
 .gain-text {
@@ -498,10 +518,9 @@ input:focus-visible {
   background-color: var(--bg-surface);
   border: 1px solid var(--border);
   border-radius: 14px;
-  padding: 12px 16px 14px;
-  margin-bottom: 0;
+  padding: 12px 14px;
   flex: 1;
-  min-height: 0;
+  min-height: 210px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -696,10 +715,11 @@ input:focus-visible {
   background-color: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: 14px;
-  padding: 12px 16px;
-  flex: 0 0 auto;
+  padding: 14px 16px;
+  flex: 1;
   display: flex;
   flex-direction: column;
+  justify-content: center;
   gap: 10px;
 }
 
@@ -707,9 +727,10 @@ input:focus-visible {
   background-color: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: 14px;
-  padding: 10px 14px;
+  padding: 12px 14px;
   flex: 1;
-  min-height: 110px;
+  min-height: 220px;
+  max-height: 460px;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -1170,11 +1191,15 @@ input:focus-visible {
   margin: 14px 0;
 }
 
+@media (max-width: 900px) {
+  .game-columns {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (max-width: 720px) {
   .experiment-grid,
   .mode-cards,
-  .game-split,
-  .hud-bar,
   .result-summary-grid {
     grid-template-columns: 1fr;
   }
