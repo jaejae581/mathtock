@@ -890,7 +890,7 @@
       simNumber.max = "100";
       simNumber.step = "0.1";
       simUnitLabel.textContent = "%";
-      simStatExtraLabel.textContent = "콩 소진 (0콩)";
+      simStatExtraLabel.textContent = "최고 / 최저";
     }
 
     renderSimQuickButtons();
@@ -1028,6 +1028,16 @@
     }
   }
 
+  function formatShortBean(val) {
+    const r = Math.round(val);
+    if (r === 0) return "0";
+    if (r >= 10000) {
+      const man = r / 10000;
+      return Number.isInteger(man) ? `${man}만` : `${man.toFixed(1)}만`;
+    }
+    return r.toLocaleString("ko-KR");
+  }
+
   function drawSimHistogram(resultsSlice) {
     if (!simCanvas || resultsSlice.length === 0) return;
     const ctx = simCanvas.getContext("2d");
@@ -1035,10 +1045,10 @@
     const h = simCanvas.height;
     ctx.clearRect(0, 0, w, h);
 
-    const padL = 16;
-    const padR = 16;
-    const padT = 18;
-    const padB = 26;
+    const padL = 22;
+    const padR = 22;
+    const padT = 22;
+    const padB = 28;
     const plotW = w - padL - padR;
     const plotH = h - padT - padB;
 
@@ -1051,7 +1061,9 @@
         ctx.fillRect(bx, padT, bw, plotH);
         ctx.fillStyle = "#eab308";
         ctx.font = "600 11px Pretendard, sans-serif";
-        ctx.fillText("60,000콩 (100%)", bx - 16, h - 7);
+        ctx.textAlign = "center";
+        ctx.fillText("6만 (100%)", padL + plotW / 2, h - 8);
+        ctx.textAlign = "left";
         return;
       }
 
@@ -1079,11 +1091,11 @@
         ctx.fillRect(x, y, barW, bh);
       }
 
-      // 이론적 정규분포 근사 곡선 (n=12, p=1/3 -> mu=4, sigma=sqrt(8/3))
+      // 이론적 정규분포 근사 곡선
       const nTotal = resultsSlice.length;
       const muK = TOTAL_ROUNDS * (1 / 3);
       const sigmaK = Math.sqrt(TOTAL_ROUNDS * (1 / 3) * (2 / 3));
-      ctx.strokeStyle = "rgba(248, 250, 252, 0.75)";
+      ctx.strokeStyle = "rgba(248, 250, 252, 0.78)";
       ctx.lineWidth = 2;
       ctx.beginPath();
       for (let px = 0; px <= 100; px++) {
@@ -1099,29 +1111,42 @@
       }
       ctx.stroke();
 
+      // 가로축 라벨 (k = 0, 3, 6, 9, 12)
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "500 10.5px Pretendard, sans-serif";
+      ctx.textAlign = "center";
+      [0, 3, 6, 9, 12].forEach((k) => {
+        const cx = padL + (k + 0.5) * (barW + barGap) - barGap / 2;
+        ctx.fillText(formatShortBean(minV + k * stepV), cx, h - 8);
+      });
+
       // 60,000콩 기준선
       const kBase = (60000 - minV) / stepV;
       const baseX = padL + (kBase + 0.5) * (barW + barGap) - barGap / 2;
       ctx.strokeStyle = "#eab308";
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 1.8;
       ctx.setLineDash([5, 4]);
       ctx.beginPath();
-      ctx.moveTo(baseX, padT - 4);
+      ctx.moveTo(baseX, padT - 2);
       ctx.lineTo(baseX, h - padB);
       ctx.stroke();
       ctx.setLineDash([]);
 
       ctx.fillStyle = "#eab308";
-      ctx.font = "600 11px Pretendard, sans-serif";
-      ctx.fillText("60,000콩", Math.min(w - 56, Math.max(padL, baseX - 24)), h - 7);
+      ctx.font = "600 10.5px Pretendard, sans-serif";
+      ctx.fillText("기준 6만", Math.min(w - 30, Math.max(30, baseX)), padT - 7);
+
+      ctx.fillStyle = "#94a3b8";
+      ctx.textAlign = "left";
+      ctx.fillText(`최대 ${maxBin}건`, padL, padT - 7);
       return;
     }
 
-    // 실험 2: 세밀한 28개 구간 막대
+    // 실험 2: 44개 세밀한 구간 막대
     const sorted = [...resultsSlice].sort((a, b) => a - b);
-    const p97 = sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * 0.97))];
-    const maxVal = Math.max(100000, p97 * 1.05);
-    const binCount = 28;
+    const p96 = sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * 0.96))];
+    const maxVal = Math.max(85000, Math.ceil((p96 * 1.08) / 10000) * 10000);
+    const binCount = 44;
     const bins = new Array(binCount).fill(0);
     const binSize = maxVal / binCount;
 
@@ -1131,7 +1156,7 @@
     }
 
     const maxBin = Math.max(1, ...bins);
-    const barGap = 2;
+    const barGap = 1.5;
     const barW = plotW / binCount - barGap;
 
     for (let i = 0; i < binCount; i++) {
@@ -1139,24 +1164,38 @@
       const x = padL + i * (barW + barGap);
       const y = h - padB - bh;
       const binStart = i * binSize;
-      ctx.fillStyle = binStart >= 60000 ? "rgba(34, 197, 94, 0.72)" : i === 0 ? "rgba(239, 68, 68, 0.72)" : "rgba(56, 189, 248, 0.65)";
+      ctx.fillStyle = binStart >= 60000 ? "rgba(34, 197, 94, 0.72)" : i === 0 ? "rgba(239, 68, 68, 0.75)" : "rgba(56, 189, 248, 0.68)";
       ctx.fillRect(x, y, barW, bh);
+    }
+
+    // 가로축 눈금 라벨 (5등분: 0%, 25%, 50%, 75%, 100%)
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "500 10.5px Pretendard, sans-serif";
+    ctx.textAlign = "center";
+    for (let t = 0; t <= 4; t++) {
+      const ratio = t / 4;
+      const tx = padL + ratio * plotW;
+      ctx.fillText(formatShortBean(maxVal * ratio), tx, h - 8);
     }
 
     // 60,000콩 기준선
     const baseX = padL + (60000 / maxVal) * plotW;
     ctx.strokeStyle = "#eab308";
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 1.8;
     ctx.setLineDash([5, 4]);
     ctx.beginPath();
-    ctx.moveTo(baseX, padT - 4);
+    ctx.moveTo(baseX, padT - 2);
     ctx.lineTo(baseX, h - padB);
     ctx.stroke();
     ctx.setLineDash([]);
 
     ctx.fillStyle = "#eab308";
-    ctx.font = "600 11px Pretendard, sans-serif";
-    ctx.fillText("60,000콩", Math.min(w - 56, Math.max(padL, baseX - 24)), h - 7);
+    ctx.font = "600 10.5px Pretendard, sans-serif";
+    ctx.fillText("기준 6만", Math.min(w - 30, Math.max(30, baseX)), padT - 7);
+
+    ctx.fillStyle = "#94a3b8";
+    ctx.textAlign = "left";
+    ctx.fillText(`최대 ${maxBin}건`, padL, padT - 7);
   }
 
   function updateSimStatsDisplay(slice) {
@@ -1185,11 +1224,12 @@
     simStatAvg.textContent = formatWon(sum / n);
     simStatMed.textContent = formatWon(med);
     simStatAbove.textContent = `${above} / ${n} (${((above / n) * 100).toFixed(1)}%)`;
+    simStatExtra.textContent = `${formatWon(maxV)} / ${formatWon(minV)}`;
 
-    if (simState.experiment === "exp1") {
-      simStatExtra.textContent = `${formatWon(maxV)} / ${formatWon(minV)}`;
+    if (simState.experiment === "exp2") {
+      simListCount.textContent = `${n}건 (소진 ${zeroCount}건)`;
     } else {
-      simStatExtra.textContent = `${zeroCount}건 (${((zeroCount / n) * 100).toFixed(1)}%)`;
+      simListCount.textContent = `${n}건`;
     }
   }
 
@@ -1228,7 +1268,6 @@
       updateSimStatsDisplay(slice);
       drawSimHistogram(slice);
       simProgressLabel.textContent = `${rendered} / ${total}`;
-      simListCount.textContent = `${rendered}건`;
 
       if (rendered < total) {
         simState.rafId = requestAnimationFrame(step);
