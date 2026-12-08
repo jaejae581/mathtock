@@ -31,6 +31,7 @@
   };
 
   const btnHomeNav = document.getElementById("btn-home-nav");
+  const btnFullscreenToggle = document.getElementById("btn-fullscreen-toggle");
   const homeFloatingDice = document.getElementById("home-floating-dice");
 
   // 모달 요소
@@ -109,6 +110,58 @@
       }
     } catch (_) {
       // 일부 브라우저 정책상 미지원 시 무시
+    }
+  }
+
+  function isFullscreenActive() {
+    return Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+  }
+
+  function updateFullscreenIcon() {
+    if (!btnFullscreenToggle) return;
+    const isFs = isFullscreenActive();
+    const expandIcon = btnFullscreenToggle.querySelector(".icon-expand");
+    const compressIcon = btnFullscreenToggle.querySelector(".icon-compress");
+    if (expandIcon) expandIcon.classList.toggle("hidden", isFs);
+    if (compressIcon) compressIcon.classList.toggle("hidden", !isFs);
+    btnFullscreenToggle.title = isFs ? "창모드" : "전체화면";
+    btnFullscreenToggle.setAttribute("aria-label", isFs ? "창모드" : "전체화면");
+  }
+
+  function toggleFullscreen() {
+    const el = document.documentElement;
+    try {
+      if (isFullscreenActive()) {
+        if (document.exitFullscreen) {
+          const res = document.exitFullscreen();
+          if (res && typeof res.catch === "function") res.catch(() => {});
+        } else if (document.webkitExitFullscreen) {
+          document.webkitExitFullscreen();
+        }
+      } else {
+        if (el.requestFullscreen) {
+          const res = el.requestFullscreen();
+          if (res && typeof res.catch === "function") res.catch(() => {});
+        } else if (el.webkitRequestFullscreen) {
+          el.webkitRequestFullscreen();
+        }
+      }
+    } catch (_) {
+      // 일부 브라우저 정책상 미지원 시 무시
+    }
+  }
+
+  if (btnFullscreenToggle) {
+    const canFs = Boolean(
+      document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen
+    );
+    if (!canFs) {
+      btnFullscreenToggle.classList.add("hidden");
+    } else {
+      btnFullscreenToggle.addEventListener("click", toggleFullscreen);
+      document.addEventListener("fullscreenchange", updateFullscreenIcon);
+      document.addEventListener("webkitfullscreenchange", updateFullscreenIcon);
+      updateFullscreenIcon();
     }
   }
 
