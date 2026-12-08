@@ -94,7 +94,7 @@
   window.launchConfetti = function launchConfetti(count = 38) {
     const layer = document.getElementById("confetti-layer");
     if (!layer) return;
-    const colors = ["#eab308", "#22c55e", "#38bdf8", "#a855f7", "#ef4444"];
+    const colors = ["#fcd535", "#0ecb81", "#f0b90b", "#2dbdb6", "#eaecef"];
     for (let i = 0; i < count; i++) {
       const piece = document.createElement("div");
       piece.className = "confetti-piece";

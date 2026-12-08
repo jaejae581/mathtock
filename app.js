@@ -66,14 +66,14 @@
 
   function formatWon(num) {
     const rounded = Math.round(num);
-    return `${rounded.toLocaleString("ko-KR")}콩`;
+    return `${rounded.toLocaleString("ko-KR")}코인`;
   }
 
   function formatSignedWon(num) {
     const rounded = Math.round(num);
-    if (rounded > 0) return `+${rounded.toLocaleString("ko-KR")}콩`;
-    if (rounded < 0) return `-${Math.abs(rounded).toLocaleString("ko-KR")}콩`;
-    return "0콩";
+    if (rounded > 0) return `+${rounded.toLocaleString("ko-KR")}코인`;
+    if (rounded < 0) return `-${Math.abs(rounded).toLocaleString("ko-KR")}코인`;
+    return "0코인";
   }
 
   function showScreen(name) {
@@ -267,8 +267,8 @@
     betNumber.step = "100";
 
     betTitle.textContent = bundled
-      ? "2. 회당 사용할 콩 결정 (3라운드 동일 적용)"
-      : "2. 사용할 콩 결정";
+      ? "2. 회당 사용할 코인 결정 (3라운드 동일 적용)"
+      : "2. 사용할 코인 결정";
 
     renderQuickBetButtons(maxBet);
     syncBetValue(state.betAmount);
@@ -293,13 +293,13 @@
     } else {
       hudRound.textContent = `${state.round} / ${TOTAL_ROUNDS}`;
       hudModeLabel.textContent =
-        state.experiment === "exp1" ? "실험 1 · 즉각 결과 확인" : "실험 2 · 60,000콩 스타트";
+        state.experiment === "exp1" ? "실험 1 · 즉각 결과 확인" : "실험 2 · 60,000코인 스타트";
     }
 
     if (state.experiment === "exp1") {
-      hudBalanceLabel.textContent = "현재 누적 콩";
+      hudBalanceLabel.textContent = "현재 누적 코인";
     } else {
-      hudBalanceLabel.textContent = "현재 보유 콩";
+      hudBalanceLabel.textContent = "현재 보유 코인";
     }
 
     hudBalance.textContent = formatWon(state.balance);
@@ -323,7 +323,7 @@
     tbody.innerHTML = state.history
       .map((h) => {
         const resClass = h.profit > 0 ? "gain-text" : h.profit < 0 ? "loss-text" : "";
-        const profitText = h.bet === 0 ? "0콩" : formatSignedWon(h.profit);
+        const profitText = h.bet === 0 ? "0코인" : formatSignedWon(h.profit);
         return `
           <tr>
             <td>${h.round}R</td>
@@ -399,21 +399,21 @@
       const win1 = b * WIN_MULTIPLIER - b * 2;
       const win3 = b * WIN_MULTIPLIER * 3;
       betPreviewRow.innerHTML = `
-        <span>남겨둔 콩: <strong>${formatWon(unbetTotal)}</strong></span>
+        <span>남겨둔 코인: <strong>${formatWon(unbetTotal)}</strong></span>
         <span>적중 시 순증가: <strong class="win-num">1회 ${formatSignedWon(win1)} / 3회 ${formatSignedWon(win3)}</strong></span>
         <span>모두 실패 시 감소: <strong class="lose-num">${formatSignedWon(-b * 3)}</strong></span>
       `;
     } else if (state.experiment === "exp1") {
       const keep = EXP1_ROUND_ALLOWANCE - b;
       betPreviewRow.innerHTML = `
-        <span>남겨둔 콩: <strong>${formatWon(keep)}</strong></span>
+        <span>남겨둔 코인: <strong>${formatWon(keep)}</strong></span>
         <span>적중 시 순증가: <strong class="win-num">+${formatWon(b * WIN_MULTIPLIER)}</strong></span>
         <span>실패 시 감소: <strong class="lose-num">-${formatWon(b)}</strong></span>
       `;
     } else {
       const pct = state.balance > 0 ? ((b / state.balance) * 100).toFixed(1) : "0.0";
       betPreviewRow.innerHTML = `
-        <span>보유 콩 대비 비율: <strong>${pct}%</strong></span>
+        <span>보유 코인 대비 비율: <strong>${pct}%</strong></span>
         <span>적중 시 순증가: <strong class="win-num">+${formatWon(b * WIN_MULTIPLIER)}</strong></span>
         <span>실패 시 감소: <strong class="lose-num">-${formatWon(b)}</strong></span>
       `;
@@ -528,7 +528,7 @@
 
       if (bet === 0) {
         outcomeBanner.className = "outcome-banner neutral";
-        outcomeBanner.innerHTML = `미투입 완료<br />+15,000콩`;
+        outcomeBanner.innerHTML = `미투입 완료<br />+15,000코인`;
       } else if (blockNet > 0) {
         stageCard.classList.add("win-state");
         outcomeBanner.className = "outcome-banner win";
@@ -584,7 +584,7 @@
         outcomeBanner.className = "outcome-banner neutral";
         outcomeBanner.textContent =
           state.experiment === "exp1"
-            ? "미투입 완료 · 기본 콩 +5,000콩 적립"
+            ? "미투입 완료 · 기본 코인 +5,000코인 적립"
             : "미투입 완료 · 관전 처리";
       } else if (hit) {
         stageCard.classList.add("win-state");
@@ -597,7 +597,7 @@
         if (state.experiment === "exp2" && state.balance <= 0) {
           state.balance = 0;
           state.isBankrupt = true;
-          outcomeBanner.textContent = `콩 소진 · 전부 ${formatWon(bet)} 감소 (잔여 0콩)`;
+          outcomeBanner.textContent = `코인 소진 · 전부 ${formatWon(bet)} 감소 (잔여 0코인)`;
         } else {
           outcomeBanner.textContent = `미적중 · 감소 -${formatWon(bet)}`;
         }
@@ -647,7 +647,7 @@
     }
 
     resTitle.textContent = state.isBankrupt
-      ? `${state.history.length}라운드 콩 소진`
+      ? `${state.history.length}라운드 코인 소진`
       : "12라운드 실험 완료";
 
     const netVsBase = state.balance - 60000;
@@ -669,23 +669,23 @@
           : "3라운드를 묶어서 결과를 확인하는 방식";
       insightBox.innerHTML = `
         <strong>실험 1 분석 (${modeText})</strong><br />
-        매 라운드 5,000콩 한도 대비 평균 투입 비율: <strong>${(avgPct * 100).toFixed(1)}%</strong><br />
+        매 라운드 5,000코인 한도 대비 평균 투입 비율: <strong>${(avgPct * 100).toFixed(1)}%</strong><br />
         ${
           state.exp1Mode === "immediate"
-            ? "즉각 확인 방식과 3라운드 묶음 방식 간 콩 투입 비율 차이 비교 권장"
+            ? "즉각 확인 방식과 3라운드 묶음 방식 간 코인 투입 비율 차이 비교 권장"
             : "3라운드 묶음 확인 시 감소 체감 빈도 저하에 따른 투입 비율 변화 확인"
         }
       `;
     } else {
       insightBox.innerHTML = `
         <strong>실험 2 분석 (켈리 기준 최적 비율: 6.67%)</strong><br />
-        보유 콩 대비 평균 투입 비율: <strong>${(avgPct * 100).toFixed(1)}%</strong><br />
+        보유 코인 대비 평균 투입 비율: <strong>${(avgPct * 100).toFixed(1)}%</strong><br />
         ${
           state.isBankrupt
-            ? "양의 기댓값(+16.7%) 구조에서도 과도한 투입·전부 걸기로 인한 콩 소진 발생"
+            ? "양의 기댓값(+16.7%) 구조에서도 과도한 투입·전부 걸기로 인한 코인 소진 발생"
             : avgPct > 0.133
               ? "켈리 기준 2배(13.3%) 초과 구간: 장기 반복 시 음의 복리 성장 위험 구간"
-              : "켈리 기준(6.67%) 부근의 안정적 콩 관리 달성"
+              : "켈리 기준(6.67%) 부근의 안정적 코인 관리 달성"
         }
       `;
     }
@@ -710,15 +710,15 @@
 
     legendEl.innerHTML = `
       <span class="legend-item">
-        <span class="legend-line" style="background-color: #38bdf8;"></span>
-        <span>${isExp1 ? "내 누적 콩" : "내 보유 콩"}</span>
+        <span class="legend-line" style="background-color: #fcd535;"></span>
+        <span>${isExp1 ? "내 누적 코인" : "내 보유 코인"}</span>
       </span>
       <span class="legend-item">
         <span class="legend-line dashed"></span>
-        <span>${isExp1 ? "미투입 기준선 (+5,000콩/R)" : "시작 기준선 (60,000콩)"}</span>
+        <span>${isExp1 ? "미투입 기준선 (+5,000코인/R)" : "시작 기준선 (60,000코인)"}</span>
       </span>
       <span class="legend-item">
-        <span class="legend-box" style="background-color: rgba(56, 189, 248, 0.25);"></span>
+        <span class="legend-box" style="background-color: rgba(252, 213, 53, 0.25);"></span>
         <span>라운드별 투입 비율</span>
       </span>
     `;
@@ -747,7 +747,7 @@
         const barH = ratio * (plotH * 0.32);
         const cx = getX(idx + 1);
         const y = height - padB - barH;
-        return `<rect x="${(cx - barW / 2).toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${barH.toFixed(1)}" rx="3" fill="rgba(56, 189, 248, 0.22)">
+        return `<rect x="${(cx - barW / 2).toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${barH.toFixed(1)}" rx="3" fill="rgba(252, 213, 53, 0.2)">
           <title>${h.round}R 투입: ${(ratio * 100).toFixed(0)}% (${formatWon(h.bet)})</title>
         </rect>`;
       })
@@ -759,7 +759,7 @@
     const circles = points
       .map(
         (v, i) =>
-          `<circle cx="${getX(i).toFixed(1)}" cy="${getY(v).toFixed(1)}" r="4.5" fill="#38bdf8" stroke="#0f172a" stroke-width="2">
+          `<circle cx="${getX(i).toFixed(1)}" cy="${getY(v).toFixed(1)}" r="4.5" fill="#fcd535" stroke="#0b0e11" stroke-width="2">
              <title>${i}R: ${formatWon(v)}</title>
            </circle>`
       )
@@ -768,7 +768,7 @@
     const xLabels = points
       .map(
         (_, i) =>
-          `<text x="${getX(i).toFixed(1)}" y="${height - 10}" fill="#94a3b8" font-size="11" text-anchor="middle">${i}R</text>`
+          `<text x="${getX(i).toFixed(1)}" y="${height - 10}" fill="#929aa5" font-size="11" text-anchor="middle">${i}R</text>`
       )
       .join("");
 
@@ -779,8 +779,8 @@
         const y = getY(val).toFixed(1);
         const label = val === 0 ? "0" : `${(val / 1000).toLocaleString("ko-KR")}천`;
         return `
-          <line x1="${padL}" y1="${y}" x2="${width - padR}" y2="${y}" stroke="rgba(148,163,184,0.14)" stroke-width="1" />
-          <text x="${padL - 8}" y="${Number(y) + 4}" fill="#94a3b8" font-size="11" text-anchor="end">${label}</text>
+          <line x1="${padL}" y1="${y}" x2="${width - padR}" y2="${y}" stroke="#2b3139" stroke-width="1" />
+          <text x="${padL - 8}" y="${Number(y) + 4}" fill="#707a8a" font-size="11" text-anchor="end">${label}</text>
         `;
       })
       .join("");
@@ -789,8 +789,8 @@
       <svg viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg">
         ${gridLines}
         ${bars}
-        <polyline fill="none" stroke="#eab308" stroke-width="2" stroke-dasharray="6 5" opacity="0.8" points="${basePoly}" />
-        <polyline fill="none" stroke="#38bdf8" stroke-width="3" stroke-linejoin="round" points="${mainPoly}" />
+        <polyline fill="none" stroke="#707a8a" stroke-width="2" stroke-dasharray="6 5" opacity="0.85" points="${basePoly}" />
+        <polyline fill="none" stroke="#fcd535" stroke-width="3" stroke-linejoin="round" points="${mainPoly}" />
         ${circles}
         ${xLabels}
       </svg>
@@ -803,7 +803,7 @@
       .map((h) => {
         const resClass = h.profit > 0 ? "gain-text" : h.profit < 0 ? "loss-text" : "";
         const resLabel =
-          h.bet === 0 ? "미투입 (0콩)" : h.hit ? `적중 (${formatSignedWon(h.profit)})` : `실패 (${formatSignedWon(h.profit)})`;
+          h.bet === 0 ? "미투입 (0코인)" : h.hit ? `적중 (${formatSignedWon(h.profit)})` : `실패 (${formatSignedWon(h.profit)})`;
         return `
           <tr>
             <td>${h.round}R</td>
@@ -822,7 +822,7 @@
   const simState = {
     experiment: "exp1",
     faces: [1, 2],
-    value: 2500, // exp1: 콩 수량, exp2: 퍼센트(%)
+    value: 2500, // exp1: 코인 수량, exp2: 퍼센트(%)
     count: 100,
     rafId: null,
   };
@@ -879,19 +879,19 @@
 
     if (experiment === "exp1") {
       simTitleEl.textContent = "실험 1 시뮬레이션";
-      simRulePill.textContent = "라운드당 5,000콩 · 이월 불가";
-      simAmountTitle.textContent = "2. 회당 투입 콩 고정";
+      simRulePill.textContent = "라운드당 5,000코인 · 이월 불가";
+      simAmountTitle.textContent = "2. 회당 투입 코인 고정";
       simSlider.min = "0";
       simSlider.max = "5000";
       simSlider.step = "500";
       simNumber.min = "0";
       simNumber.max = "5000";
       simNumber.step = "100";
-      simUnitLabel.textContent = "콩";
-      simStatTailLabel.textContent = "8만콩 이상";
+      simUnitLabel.textContent = "코인";
+      simStatTailLabel.textContent = "8만코인 이상";
     } else {
       simTitleEl.textContent = "실험 2 시뮬레이션";
-      simRulePill.textContent = "60,000콩 스타트 · 복리";
+      simRulePill.textContent = "60,000코인 스타트 · 복리";
       simAmountTitle.textContent = "2. 회당 투입 비율 고정";
       simSlider.min = "0";
       simSlider.max = "100";
@@ -900,7 +900,7 @@
       simNumber.max = "100";
       simNumber.step = "0.1";
       simUnitLabel.textContent = "%";
-      simStatTailLabel.textContent = "콩 소진 (0콩)";
+      simStatTailLabel.textContent = "코인 소진 (0코인)";
     }
 
     renderSimQuickButtons();
@@ -1106,13 +1106,13 @@
       for (let g = 0; g <= 3; g++) {
         const ratio = g / 3;
         const gy = padT + plotH - ratio * plotH;
-        ctx.strokeStyle = g === 0 ? "rgba(148, 163, 184, 0.25)" : "rgba(148, 163, 184, 0.12)";
+        ctx.strokeStyle = g === 0 ? "#2b3139" : "rgba(43, 49, 57, 0.7)";
         ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.moveTo(padL, gy);
         ctx.lineTo(padL + plotW, gy);
         ctx.stroke();
-        ctx.fillStyle = "#64748b";
+        ctx.fillStyle = "#707a8a";
         ctx.fillText(String(Math.round(maxBin * ratio)), padL - 6, gy + 3.5);
       }
     };
@@ -1125,21 +1125,21 @@
         drawYGrid(nTotal);
         const bw = Math.min(80, plotW * 0.15);
         const bx = padL + plotW / 2 - bw / 2;
-        ctx.fillStyle = hoverIdx === 0 ? "#7dd3fc" : "rgba(56, 189, 248, 0.8)";
+        ctx.fillStyle = hoverIdx === 0 ? "#f0b90b" : "#fcd535";
         drawTopRoundedBar(ctx, bx, padT, bw, plotH, 6);
         simBarsMeta.push({
           x: bx,
           y: padT,
           w: bw,
           h: plotH,
-          title: "60,000콩 (미투입 고정)",
+          title: "60,000코인 (미투입 고정)",
           detail: `${nTotal.toLocaleString("ko-KR")}건 (100.0%)`,
           sub: "12라운드 전액 보유",
         });
-        ctx.fillStyle = "#eab308";
+        ctx.fillStyle = "#fcd535";
         ctx.font = "600 11px Pretendard, sans-serif";
         ctx.textAlign = "center";
-        ctx.fillText("60,000콩 (100%)", padL + plotW / 2, h - 7);
+        ctx.fillText("60,000코인 (100%)", padL + plotW / 2, h - 7);
         return;
       }
 
@@ -1171,16 +1171,16 @@
         const isHover = k === hoverIdx;
 
         if (val > 60000) {
-          ctx.fillStyle = isHover ? "#4ade80" : "rgba(34, 197, 94, 0.78)";
+          ctx.fillStyle = isHover ? "#2ee59d" : "rgba(14, 203, 129, 0.85)";
         } else if (val < 60000) {
-          ctx.fillStyle = isHover ? "#7dd3fc" : "rgba(56, 189, 248, 0.74)";
+          ctx.fillStyle = isHover ? "#ff687c" : "rgba(246, 70, 93, 0.78)";
         } else {
-          ctx.fillStyle = isHover ? "#cbd5e1" : "rgba(148, 163, 184, 0.65)";
+          ctx.fillStyle = isHover ? "#b7bdc6" : "#707a8a";
         }
         drawTopRoundedBar(ctx, x, y, barW, bh, 4);
 
         if (isHover) {
-          ctx.strokeStyle = "#f8fafc";
+          ctx.strokeStyle = "#fcd535";
           ctx.lineWidth = 1.5;
           ctx.strokeRect(x, y, barW, bh);
         }
@@ -1198,7 +1198,7 @@
       }
 
       // 이론적 정규분포 근사 곡선
-      ctx.strokeStyle = "rgba(248, 250, 252, 0.88)";
+      ctx.strokeStyle = "#eaecef";
       ctx.lineWidth = 2;
       ctx.beginPath();
       for (let px = 0; px <= 120; px++) {
@@ -1215,7 +1215,7 @@
       ctx.stroke();
 
       // 가로축 라벨 (매 2칸: k = 0, 2, 4, 6, 8, 10, 12)
-      ctx.fillStyle = "#94a3b8";
+      ctx.fillStyle = "#929aa5";
       ctx.font = "500 10.5px Pretendard, sans-serif";
       ctx.textAlign = "center";
       [0, 2, 4, 6, 8, 10, 12].forEach((k) => {
@@ -1223,10 +1223,10 @@
         ctx.fillText(formatShortBean(minV + k * stepV), cx, h - 7);
       });
 
-      // 60,000콩 기준선
+      // 60,000코인 기준선
       const kBase = (60000 - minV) / stepV;
       const baseX = padL + (kBase + 0.5) * (barW + barGap);
-      ctx.strokeStyle = "#eab308";
+      ctx.strokeStyle = "#fcd535";
       ctx.lineWidth = 1.8;
       ctx.setLineDash([5, 4]);
       ctx.beginPath();
@@ -1235,7 +1235,7 @@
       ctx.stroke();
       ctx.setLineDash([]);
 
-      ctx.fillStyle = "#eab308";
+      ctx.fillStyle = "#fcd535";
       ctx.font = "600 10.5px Pretendard, sans-serif";
       ctx.fillText("기준 6만", Math.min(w - 30, Math.max(padL + 24, baseX)), padT - 7);
       return;
@@ -1249,18 +1249,18 @@
       drawYGrid(nTotal);
       const bw = Math.min(80, plotW * 0.15);
       const bx = padL + plotW / 2 - bw / 2;
-      ctx.fillStyle = hoverIdx === 0 ? "#7dd3fc" : "rgba(56, 189, 248, 0.8)";
+      ctx.fillStyle = hoverIdx === 0 ? "#f0b90b" : "#fcd535";
       drawTopRoundedBar(ctx, bx, padT, bw, plotH, 6);
       simBarsMeta.push({
         x: bx,
         y: padT,
         w: bw,
         h: plotH,
-        title: "60,000콩 (0% 고정)",
+        title: "60,000코인 (0% 고정)",
         detail: `${nTotal.toLocaleString("ko-KR")}건 (100.0%)`,
         sub: "12라운드 전액 보유",
       });
-      ctx.fillStyle = "#eab308";
+      ctx.fillStyle = "#fcd535";
       ctx.font = "600 11px Pretendard, sans-serif";
       ctx.textAlign = "center";
       ctx.fillText("6만 (100%)", padL + plotW / 2, h - 7);
@@ -1285,7 +1285,7 @@
     }
 
     if (ratio >= 1) {
-      // 100% 올인: 0콩(소진) vs 12연승
+      // 100% 올인: 0코인(소진) vs 12연승
       let zeroC = 0;
       let winAllC = 0;
       for (let i = 0; i < nTotal; i++) {
@@ -1300,9 +1300,9 @@
       const h0 = (zeroC / maxBin) * plotH;
       const h1 = (winAllC / maxBin) * plotH;
 
-      ctx.fillStyle = hoverIdx === 0 ? "#f87171" : "rgba(239, 68, 68, 0.8)";
+      ctx.fillStyle = hoverIdx === 0 ? "#ff687c" : "rgba(246, 70, 93, 0.85)";
       drawTopRoundedBar(ctx, x0, padT + plotH - h0, bw, h0, 5);
-      ctx.fillStyle = hoverIdx === 1 ? "#4ade80" : "rgba(34, 197, 94, 0.8)";
+      ctx.fillStyle = hoverIdx === 1 ? "#2ee59d" : "rgba(14, 203, 129, 0.85)";
       drawTopRoundedBar(ctx, x1, padT + plotH - h1, bw, h1, 5);
 
       simBarsMeta.push(
@@ -1311,7 +1311,7 @@
           y: padT,
           w: bw,
           h: plotH,
-          title: "0콩 (전액 소진)",
+          title: "0코인 (전액 소진)",
           detail: `${zeroC.toLocaleString("ko-KR")}건 (${((zeroC / nTotal) * 100).toFixed(1)}%)`,
           sub: "1회 이상 미적중",
         },
@@ -1326,10 +1326,10 @@
         }
       );
 
-      ctx.fillStyle = "#94a3b8";
+      ctx.fillStyle = "#929aa5";
       ctx.font = "500 11px Pretendard, sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText("0콩 (소진)", x0 + bw / 2, h - 7);
+      ctx.fillText("0코인 (소진)", x0 + bw / 2, h - 7);
       ctx.fillText("12연승", x1 + bw / 2, h - 7);
       return;
     }
@@ -1366,16 +1366,14 @@
       const isHover = k === hoverIdx;
 
       if (val >= 60000) {
-        ctx.fillStyle = isHover ? "#4ade80" : "rgba(34, 197, 94, 0.78)";
-      } else if (val === 0) {
-        ctx.fillStyle = isHover ? "#f87171" : "rgba(239, 68, 68, 0.78)";
+        ctx.fillStyle = isHover ? "#2ee59d" : "rgba(14, 203, 129, 0.85)";
       } else {
-        ctx.fillStyle = isHover ? "#7dd3fc" : "rgba(56, 189, 248, 0.74)";
+        ctx.fillStyle = isHover ? "#ff687c" : "rgba(246, 70, 93, 0.78)";
       }
       drawTopRoundedBar(ctx, x, y, barW, bh, 4);
 
       if (isHover) {
-        ctx.strokeStyle = "#f8fafc";
+        ctx.strokeStyle = "#fcd535";
         ctx.lineWidth = 1.5;
         ctx.strokeRect(x, y, barW, bh);
       }
@@ -1393,7 +1391,7 @@
     }
 
     // 이론적 분포 곡선 (k = 0..12 기준)
-    ctx.strokeStyle = "rgba(248, 250, 252, 0.88)";
+    ctx.strokeStyle = "#eaecef";
     ctx.lineWidth = 2;
     ctx.beginPath();
     for (let px = 0; px <= 120; px++) {
@@ -1410,7 +1408,7 @@
     ctx.stroke();
 
     // 가로축 눈금 라벨 (k = 0, 2, 4, 6, 8, 10, 12 실제 금액)
-    ctx.fillStyle = "#94a3b8";
+    ctx.fillStyle = "#929aa5";
     ctx.font = "500 10.5px Pretendard, sans-serif";
     ctx.textAlign = "center";
     [0, 2, 4, 6, 8, 10, 12].forEach((k) => {
@@ -1418,7 +1416,7 @@
       ctx.fillText(formatShortBean(expectedVals[k]), cx, h - 7);
     });
 
-    // 60,000콩 기준선 위치
+    // 60,000코인 기준선 위치
     let kBase = 0;
     for (let k = 0; k < binCount - 1; k++) {
       if (expectedVals[k] <= 60000 && expectedVals[k + 1] >= 60000) {
@@ -1428,7 +1426,7 @@
       }
     }
     const baseX = padL + (kBase + 0.5) * (barW + barGap);
-    ctx.strokeStyle = "#eab308";
+    ctx.strokeStyle = "#fcd535";
     ctx.lineWidth = 1.8;
     ctx.setLineDash([5, 4]);
     ctx.beginPath();
@@ -1437,7 +1435,7 @@
     ctx.stroke();
     ctx.setLineDash([]);
 
-    ctx.fillStyle = "#eab308";
+    ctx.fillStyle = "#fcd535";
     ctx.font = "600 10.5px Pretendard, sans-serif";
     ctx.fillText("기준 6만", Math.min(w - 30, Math.max(padL + 24, baseX)), padT - 7);
   }
